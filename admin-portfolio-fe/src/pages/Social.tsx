@@ -34,7 +34,7 @@ export const Social = () => {
 
   const columns = [
     { title: "Platform", dataIndex: "platform" },
-    { title: "URL", dataIndex: "url", render: (url: string) => (
+    { title: "URL", dataIndex: "url", ellipsis: true, render: (url: string) => (
       <a href={url} {...getLinkProps(url)}>{url}</a>
     ) },
     { title: "Icon", dataIndex: "icon" },
@@ -53,12 +53,21 @@ export const Social = () => {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <h2>Social Links</h2>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}>Add Link</Button>
       </div>
-      <Table rowKey="_id" columns={columns} dataSource={data} loading={isLoading} />
-      <Modal title={editing ? "Edit Link" : "New Link"} open={open} onCancel={() => setOpen(false)} footer={null}>
+      <div className="admin-table-scroll">
+        <Table
+          size="small"
+          rowKey="_id"
+          columns={columns}
+          dataSource={Array.isArray(data) ? data : []}
+          loading={isLoading}
+          scroll={{ x: 560 }}
+        />
+      </div>
+      <Modal title={editing ? "Edit Link" : "New Link"} open={open} onCancel={() => setOpen(false)} footer={null} destroyOnHidden>
         <Form form={form} layout="vertical" onFinish={(values) => editing?._id ? updateMutation.mutate({ id: editing._id, values }) : createMutation.mutate(values)}>
           <Form.Item name="platform" label="Platform" rules={[{ required: true }]}><Input placeholder="GitHub, LinkedIn..." /></Form.Item>
           <Form.Item

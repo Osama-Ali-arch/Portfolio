@@ -75,7 +75,8 @@ export const Projects = () => {
     {
       title: "Technologies",
       dataIndex: "technologies",
-      render: (techs: string[]) => techs.map((t) => <Tag key={t}>{t}</Tag>),
+      render: (techs: string[]) =>
+        (Array.isArray(techs) ? techs : []).map((t) => <Tag key={t}>{t}</Tag>),
     },
     {
       title: "Featured",
@@ -97,13 +98,29 @@ export const Projects = () => {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <h2>Projects</h2>
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>Add Project</Button>
       </div>
-      <Table rowKey="_id" columns={columns} dataSource={data} loading={isLoading} />
+      <div className="admin-table-scroll">
+        <Table
+          size="small"
+          rowKey="_id"
+          columns={columns}
+          dataSource={Array.isArray(data) ? data : []}
+          loading={isLoading}
+          scroll={{ x: 720 }}
+        />
+      </div>
 
-      <Modal title={editing ? "Edit Project" : "New Project"} open={open} onCancel={() => setOpen(false)} footer={null} width={600}>
+      <Modal
+        title={editing ? "Edit Project" : "New Project"}
+        open={open}
+        onCancel={() => setOpen(false)}
+        footer={null}
+        width={600}
+        destroyOnHidden
+      >
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item name="title" label="Title" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="description" label="Description" rules={[{ required: true }]}><TextArea rows={3} /></Form.Item>

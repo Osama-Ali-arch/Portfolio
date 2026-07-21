@@ -35,7 +35,7 @@ export const Profile = () => {
   if (isLoading) return <Spin size="large" />;
 
   return (
-    <Card title="Profile Settings">
+    <Card className="admin-panel-card" title="Profile Settings">
       <Form
         form={form}
         layout="vertical"
