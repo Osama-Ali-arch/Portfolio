@@ -1,0 +1,52 @@
+.floating-code {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.floating-code__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(245, 200, 66, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 200, 66, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 75%);
+}
+
+.floating-code__snippet {
+  position: absolute;
+  font-family: "Courier New", "Consolas", monospace;
+  font-weight: 600;
+  color: var(--accent-gold);
+  white-space: nowrap;
+  user-select: none;
+  animation: codeFloat linear infinite;
+  text-shadow: none;
+}
+
+@keyframes codeFloat {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-12px) translateX(6px);
+  }
+  50% {
+    transform: translateY(-6px) translateX(-4px);
+  }
+  75% {
+    transform: translateY(-16px) translateX(3px);
+  }
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-code__snippet {
+    animation: none;
+  }
+}

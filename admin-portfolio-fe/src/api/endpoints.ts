@@ -1,0 +1,60 @@
+import { api } from "./client";
+import type { Profile, Project, Skill, Academia, SocialIcon } from "../types";
+
+export const authApi = {
+  login: (username: string, password: string) =>
+    api.post("/auth/login", { username, password }),
+  me: () => api.get("/auth/me"),
+};
+
+export const profileApi = {
+  get: () => api.get<{ data: Profile }>("/profile"),
+  update: (data: Profile) => api.put<{ data: Profile }>("/profile", data),
+};
+
+export const projectsApi = {
+  getAll: () => api.get<{ data: Project[] }>("/projects"),
+  create: (data: Project) => api.post<{ data: Project }>("/projects", data),
+  update: (id: string, data: Project) => api.put<{ data: Project }>(`/projects/${id}`, data),
+  delete: (id: string) => api.delete(`/projects/${id}`),
+};
+
+export const skillsApi = {
+  getAll: () => api.get<{ data: Skill[] }>("/skills"),
+  create: (data: Skill) => api.post<{ data: Skill }>("/skills", data),
+  update: (id: string, data: Skill) => api.put<{ data: Skill }>(`/skills/${id}`, data),
+  delete: (id: string) => api.delete(`/skills/${id}`),
+};
+
+export const academiaApi = {
+  getAll: () => api.get<{ data: Academia[] }>("/academia"),
+  create: (data: Academia) => api.post<{ data: Academia }>("/academia", data),
+  update: (id: string, data: Academia) => api.put<{ data: Academia }>(`/academia/${id}`, data),
+  delete: (id: string) => api.delete(`/academia/${id}`),
+};
+
+export const socialApi = {
+  getAll: () => api.get<{ data: SocialIcon[] }>("/social"),
+  create: (data: SocialIcon) => api.post<{ data: SocialIcon }>("/social", data),
+  update: (id: string, data: SocialIcon) => api.put<{ data: SocialIcon }>(`/social/${id}`, data),
+  delete: (id: string) => api.delete(`/social/${id}`),
+};
+
+export const uploadApi = {
+  upload: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api.post<{ url: string }>("/upload", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+};
+
+export const analyticsApi = {
+  getSummary: (params?: { from?: string; to?: string }) =>
+    api.get<{ data: import("../types").AnalyticsSummary }>("/analytics/summary", { params }),
+  getVisits: (params?: { page?: number; limit?: number; from?: string; to?: string }) =>
+    api.get<{ data: import("../types").VisitsResponse }>("/analytics/visits", { params }),
+  getReferrals: (params?: { from?: string; to?: string }) =>
+    api.get<{ data: import("../types").ReferralsData }>("/analytics/referrals", { params }),
+};

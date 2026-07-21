@@ -1,0 +1,70 @@
+.resume-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.resume-btn-group--ghost {
+  justify-content: flex-start;
+}
+
+.resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s, border-color 0.25s;
+}
+
+.resume-btn--view {
+  background: var(--gradient-hero);
+  color: #fff;
+}
+
+.resume-btn--view:hover {
+  transform: scale(1.04);
+  box-shadow: var(--glow-magenta);
+}
+
+.resume-btn--download {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.resume-btn--download:hover {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  transform: scale(1.04);
+}
+
+.resume-btn-group--ghost .resume-btn--view {
+  background: transparent;
+  color: var(--accent-orange);
+  border: 1px solid var(--border-subtle);
+}
+
+.resume-btn-group--ghost .resume-btn--view:hover {
+  border-color: var(--accent-orange);
+  box-shadow: none;
+}
+
+.resume-btn--compact {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.resume-btn--compact:hover {
+  color: var(--accent-orange);
+  border-color: var(--accent-orange);
+}

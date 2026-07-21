@@ -1,0 +1,25 @@
+.error-state {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+.error-state p {
+  color: var(--text-muted);
+}
+
+.error-state__btn {
+  margin-top: 1rem;
+  padding: 0.75rem 2rem;
+  background: var(--gradient-hero);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

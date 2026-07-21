@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-platform",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:portfolio": "npm run dev --prefix portfolio-fe",
+    "dev:admin": "npm run dev --prefix admin-portfolio-fe",
+    "seed": "npm run seed --prefix backend",
+    "install:all": "npm install --prefix backend && npm install --prefix portfolio-fe && npm install --prefix admin-portfolio-fe"
+  }
+}

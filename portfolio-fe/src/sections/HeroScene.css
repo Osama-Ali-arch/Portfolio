@@ -1,0 +1,121 @@
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__mesh {
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-mesh);
+  pointer-events: none;
+}
+
+.hero__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.hero__orb--1 {
+  width: 420px;
+  height: 420px;
+  top: 10%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(255, 176, 32, 0.35) 0%, transparent 70%);
+  animation: orbFloat1 14s ease-in-out infinite;
+}
+
+.hero__orb--2 {
+  width: 360px;
+  height: 360px;
+  bottom: 5%;
+  right: -5%;
+  background: radial-gradient(circle, rgba(255, 140, 42, 0.3) 0%, transparent 70%);
+  animation: orbFloat2 18s ease-in-out infinite;
+}
+
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(40px, 30px); }
+}
+
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-30px, -40px); }
+}
+
+.hero__content {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero__name {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(2rem, 5.5vw, 3.75rem);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--accent-gold);
+  text-shadow: 0 0 20px rgba(245, 200, 66, 0.15);
+  margin: 0.5rem 0 1rem;
+  min-height: 1.2em;
+  transform-origin: center center;
+}
+
+.hero__role {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: var(--accent-orange);
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  min-height: 1.5em;
+}
+
+.hero__resume {
+  margin-top: 2rem;
+  min-height: 2.75rem;
+}
+
+.hero__scroll {
+  margin-top: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: heroScrollFadeIn 0.6s ease forwards;
+}
+
+@keyframes heroScrollFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, var(--accent-gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__scroll-line,
+  .hero__orb--1,
+  .hero__orb--2 {
+    animation: none;
+  }
+}

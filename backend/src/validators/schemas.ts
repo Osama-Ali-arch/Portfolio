@@ -1,0 +1,90 @@
+import { z } from "zod";
+
+export const linkUrlSchema = z.string().refine(
+  (val) => val.startsWith("mailto:") || /^https?:\/\//.test(val),
+  { message: "URL must start with https:// or mailto:" }
+);
+
+export const loginSchema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(1),
+});
+
+export const profileSchema = z.object({
+  name: z.string().min(1),
+  designation: z.string().min(1),
+  bio: z.string().min(1),
+  profileImage: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().optional(),
+  location: z.string().optional(),
+  resumeUrl: z.string().optional(),
+});
+
+export const projectSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  thumbnail: z.string().min(1),
+  technologies: z.array(z.string()).default([]),
+  githubUrl: z.string().optional(),
+  liveUrl: z.string().optional(),
+  featured: z.boolean().default(false),
+  images: z.array(z.string()).default([]),
+});
+
+export const skillSchema = z.object({
+  name: z.string().min(1),
+  level: z.number().min(0).max(100),
+  category: z.string().min(1),
+  icon: z.string().optional(),
+});
+
+export const academiaSchema = z.object({
+  instituteName: z.string().min(1),
+  degree: z.string().min(1),
+  fieldOfStudy: z.string().min(1),
+  startYear: z.number().int(),
+  endYear: z.number().int().optional(),
+  grade: z.string().optional(),
+  description: z.string().optional(),
+});
+
+export const socialSchema = z.object({
+  platform: z.string().min(1),
+  url: linkUrlSchema,
+  icon: z.string().optional(),
+});
+
+const deviceTypeSchema = z.enum(["mobile", "tablet", "desktop"]);
+
+export const analyticsSessionSchema = z.object({
+  sessionId: z.string().uuid(),
+  device: deviceTypeSchema,
+  browser: z.string().min(1),
+  os: z.string().min(1),
+  screenSize: z.string().min(1),
+  userAgent: z.string().min(1),
+  referrer: z.string().optional().nullable(),
+  utmSource: z.string().optional().nullable(),
+  utmMedium: z.string().optional().nullable(),
+  utmCampaign: z.string().optional().nullable(),
+  customRef: z.string().optional().nullable(),
+  landingUrl: z.string().min(1),
+});
+
+export const analyticsEventsSchema = z.object({
+  sessionId: z.string().uuid(),
+  clicks: z.array(
+    z.object({
+      type: z.string().min(1),
+      label: z.string().min(1),
+      url: z.string().optional(),
+      at: z.string().datetime().optional(),
+    })
+  ),
+});
+
+export const analyticsSessionUpdateSchema = z.object({
+  durationSeconds: z.number().min(0),
+  pageViews: z.number().min(1).optional(),
+});

@@ -1,0 +1,168 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background: #181818;
+  color: #f0f0f0;
+}
+
+.admin-heading {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+}
+
+.admin-content {
+  min-height: calc(100vh - 112px);
+}
+
+.admin-stat-card {
+  background: linear-gradient(145deg, #242424 0%, #1f1f1f 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  border-color: rgba(245, 200, 66, 0.22) !important;
+  transform: translateY(-2px);
+}
+
+.admin-stat-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 200, 66, 0.1);
+  color: #f5c842;
+  margin-bottom: 12px;
+}
+
+.admin-stat-card__label {
+  color: #a0a0a0;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+.admin-stat-card__value {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #f0f0f0;
+  line-height: 1.2;
+}
+
+.admin-panel-card {
+  background: #242424 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+}
+
+.admin-panel-card--table .ant-card-body {
+  padding: 12px 16px 16px !important;
+  overflow: hidden;
+}
+
+.admin-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table-scroll .ant-table-wrapper {
+  min-width: 0;
+}
+
+.admin-table-scroll .ant-table {
+  min-width: 460px;
+}
+
+.admin-table-scroll .ant-table-thead > tr > th,
+.admin-table-scroll .ant-table-tbody > tr > td {
+  white-space: nowrap;
+}
+
+.admin-sidebar-brand {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #f5c842;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-sidebar-brand__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd060, #ff8c2a);
+  box-shadow: 0 0 12px rgba(245, 200, 66, 0.5);
+}
+
+.admin-layout-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.admin-content-area {
+  background: radial-gradient(ellipse at 20% 0%, rgba(255, 140, 42, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(245, 200, 66, 0.03) 0%, transparent 50%),
+    #181818 !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255, 140, 42, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(245, 200, 66, 0.04) 0%, transparent 50%),
+    #181818;
+}
+
+.login-card {
+  width: 400px;
+  background: #242424 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4) !important;
+}
+
+.login-card__title {
+  font-family: "Fredoka", sans-serif;
+  text-align: center;
+  color: #f5c842 !important;
+  margin-bottom: 8px !important;
+}
+
+.login-card__subtitle {
+  text-align: center;
+  color: #a0a0a0;
+  margin-bottom: 28px;
+  font-size: 0.9rem;
+}
+
+.ant-table {
+  background: transparent !important;
+}
+
+.ant-menu-dark .ant-menu-item-group-title {
+  color: #808080 !important;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-top: 16px !important;
+}
