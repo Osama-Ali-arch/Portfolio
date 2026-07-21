@@ -52,7 +52,9 @@ export const Analytics = () => {
 
   const summaryData = summary.data?.data.data;
   const referralsData = referrals.data?.data.data;
-  const visitsData = visits.data?.data.data?.visits ?? [];
+  const visitsData = Array.isArray(visits.data?.data.data?.visits)
+    ? visits.data.data.data.visits
+    : [];
 
   const visitColumns = [
     {
@@ -85,8 +87,8 @@ export const Analytics = () => {
   ];
 
   const overviewTab = (
-    <Row gutter={[16, 16]}>
-      <Col xs={24} sm={12} lg={6}>
+    <Row gutter={[12, 12]}>
+      <Col xs={12} sm={12} lg={6}>
         <StatCard
           label="Total Visits"
           value={summaryData?.totalVisits ?? 0}
@@ -94,7 +96,7 @@ export const Analytics = () => {
           loading={summary.isLoading}
         />
       </Col>
-      <Col xs={24} sm={12} lg={6}>
+      <Col xs={12} sm={12} lg={6}>
         <StatCard
           label="Avg. Time"
           value={formatDuration(summaryData?.avgDurationSeconds ?? 0)}
@@ -102,7 +104,7 @@ export const Analytics = () => {
           loading={summary.isLoading}
         />
       </Col>
-      <Col xs={24} sm={12} lg={6}>
+      <Col xs={12} sm={12} lg={6}>
         <StatCard
           label="Top Referrer"
           value={summaryData?.topReferrer ?? "—"}
@@ -110,7 +112,7 @@ export const Analytics = () => {
           loading={summary.isLoading}
         />
       </Col>
-      <Col xs={24} sm={12} lg={6}>
+      <Col xs={12} sm={12} lg={6}>
         <StatCard
           label="Top Country"
           value={summaryData?.topCountry ?? "—"}
@@ -122,117 +124,135 @@ export const Analytics = () => {
   );
 
   const referralsTab = (
-    <Row gutter={[16, 16]}>
+    <Row gutter={[12, 12]}>
       <Col xs={24} lg={10}>
         <Card className="admin-panel-card" title="Direct vs Referred">
-          <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
-              <Pie
-                data={[
-                  { name: "Direct", value: referralsData?.directVsReferred.direct ?? 0 },
-                  { name: "Referred", value: referralsData?.directVsReferred.referred ?? 0 },
-                ]}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={90}
-                label
-              >
-                {PIE_COLORS.map((color, i) => (
-                  <Cell key={i} fill={color} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+          <div className="admin-chart-wrap" style={{ height: 240 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: "Direct", value: referralsData?.directVsReferred.direct ?? 0 },
+                    { name: "Referred", value: referralsData?.directVsReferred.referred ?? 0 },
+                  ]}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={80}
+                  label
+                >
+                  {PIE_COLORS.map((color, i) => (
+                    <Cell key={i} fill={color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
         </Card>
       </Col>
       <Col xs={24} lg={14}>
         <Card className="admin-panel-card" title="Top Referrer Domains">
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={referralsData?.byDomain ?? []}>
-              <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 12 }} />
-              <YAxis tick={{ fill: "#a89a88", fontSize: 12 }} />
-              <Tooltip
-                contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }}
-              />
-              <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="admin-chart-wrap" style={{ height: 240 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={Array.isArray(referralsData?.byDomain) ? referralsData.byDomain : []}
+                margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+              >
+                <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
+                <YAxis tick={{ fill: "#a89a88", fontSize: 10 }} width={32} />
+                <Tooltip
+                  contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }}
+                />
+                <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </Card>
       </Col>
       <Col xs={24} md={12}>
-        <Card className="admin-panel-card" title="UTM Sources">
-          <Table
-            size="small"
-            pagination={false}
-            rowKey="source"
-            dataSource={referralsData?.byUtmSource ?? []}
-            columns={[
-              { title: "Source", dataIndex: "source" },
-              { title: "Visits", dataIndex: "count" },
-            ]}
-          />
+        <Card className="admin-panel-card admin-panel-card--table" title="UTM Sources">
+          <div className="admin-table-scroll">
+            <Table
+              size="small"
+              pagination={false}
+              rowKey="source"
+              scroll={{ x: 280 }}
+              dataSource={Array.isArray(referralsData?.byUtmSource) ? referralsData.byUtmSource : []}
+              columns={[
+                { title: "Source", dataIndex: "source" },
+                { title: "Visits", dataIndex: "count", width: 80 },
+              ]}
+            />
+          </div>
         </Card>
       </Col>
       <Col xs={24} md={12}>
-        <Card className="admin-panel-card" title="Custom Ref (?ref=)">
-          <Table
-            size="small"
-            pagination={false}
-            rowKey="ref"
-            dataSource={referralsData?.byCustomRef ?? []}
-            columns={[
-              { title: "Ref", dataIndex: "ref" },
-              { title: "Visits", dataIndex: "count" },
-            ]}
-          />
+        <Card className="admin-panel-card admin-panel-card--table" title="Custom Ref (?ref=)">
+          <div className="admin-table-scroll">
+            <Table
+              size="small"
+              pagination={false}
+              rowKey="ref"
+              scroll={{ x: 280 }}
+              dataSource={Array.isArray(referralsData?.byCustomRef) ? referralsData.byCustomRef : []}
+              columns={[
+                { title: "Ref", dataIndex: "ref" },
+                { title: "Visits", dataIndex: "count", width: 80 },
+              ]}
+            />
+          </div>
         </Card>
       </Col>
     </Row>
   );
 
   const visitorsTab = (
-    <Card className="admin-panel-card">
-      <Table
-        rowKey="_id"
-        columns={visitColumns}
-        dataSource={visitsData}
-        loading={visits.isLoading}
-        pagination={{ pageSize: 20 }}
-        expandable={{
-          expandedRowRender: (record) => (
-            <div style={{ color: "#a89a88" }}>
-              {record.clicks?.length ? (
-                record.clicks.map((c, i) => (
-                  <div key={i}>
-                    {c.type}: {c.label} {c.url ? `→ ${c.url}` : ""}
-                  </div>
-                ))
-              ) : (
-                "No clicks recorded"
-              )}
-            </div>
-          ),
-        }}
-      />
+    <Card className="admin-panel-card admin-panel-card--table">
+      <div className="admin-table-scroll">
+        <Table
+          size="small"
+          rowKey="_id"
+          columns={visitColumns}
+          dataSource={visitsData}
+          loading={visits.isLoading}
+          scroll={{ x: 720 }}
+          pagination={{ pageSize: 20, simple: true }}
+          expandable={{
+            expandedRowRender: (record) => (
+              <div style={{ color: "#a89a88", wordBreak: "break-word" }}>
+                {record.clicks?.length ? (
+                  record.clicks.map((c, i) => (
+                    <div key={i}>
+                      {c.type}: {c.label} {c.url ? `→ ${c.url}` : ""}
+                    </div>
+                  ))
+                ) : (
+                  "No clicks recorded"
+                )}
+              </div>
+            ),
+          }}
+        />
+      </div>
     </Card>
   );
 
   return (
-    <div>
+    <div className="admin-page">
       <PageHeader
         title="Analytics"
         subtitle="Visitor logs, referrals, device info, and engagement"
         action={
           <RangePicker
             onChange={(dates) => setDateRange(dates)}
-            style={{ borderColor: "rgba(245,200,66,0.2)" }}
+            style={{ borderColor: "rgba(245,200,66,0.2)", width: "100%" }}
           />
         }
       />
       <Tabs
+        className="admin-tabs"
         defaultActiveKey="overview"
         items={[
           { key: "overview", label: "Overview", children: overviewTab },

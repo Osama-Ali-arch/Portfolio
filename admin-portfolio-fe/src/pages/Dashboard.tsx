@@ -34,18 +34,39 @@ const formatDuration = (seconds: number) => {
 const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL || "http://localhost:5173";
 
 export const Dashboard = () => {
-  const profile = useQuery({ queryKey: ["profile"], queryFn: () => profileApi.get() });
-  const projects = useQuery({ queryKey: ["projects"], queryFn: () => projectsApi.getAll() });
-  const skills = useQuery({ queryKey: ["skills"], queryFn: () => skillsApi.getAll() });
-  const academia = useQuery({ queryKey: ["academia"], queryFn: () => academiaApi.getAll() });
-  const social = useQuery({ queryKey: ["social"], queryFn: () => socialApi.getAll() });
-  const analytics = useQuery({ queryKey: ["analytics-summary"], queryFn: () => analyticsApi.getSummary() });
-  const referrals = useQuery({ queryKey: ["analytics-referrals"], queryFn: () => analyticsApi.getReferrals() });
+  const profile = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => (await profileApi.get()).data.data,
+  });
+  const projects = useQuery({
+    queryKey: ["projects"],
+    queryFn: async () => (await projectsApi.getAll()).data.data,
+  });
+  const skills = useQuery({
+    queryKey: ["skills"],
+    queryFn: async () => (await skillsApi.getAll()).data.data,
+  });
+  const academia = useQuery({
+    queryKey: ["academia"],
+    queryFn: async () => (await academiaApi.getAll()).data.data,
+  });
+  const social = useQuery({
+    queryKey: ["social"],
+    queryFn: async () => (await socialApi.getAll()).data.data,
+  });
+  const analytics = useQuery({
+    queryKey: ["analytics-summary"],
+    queryFn: async () => (await analyticsApi.getSummary()).data.data,
+  });
+  const referrals = useQuery({
+    queryKey: ["analytics-referrals"],
+    queryFn: async () => (await analyticsApi.getReferrals()).data.data,
+  });
 
-  const name = profile.data?.data.data.name?.split(" ")[0] ?? "Admin";
-  const summary = analytics.data?.data.data;
-  const referralChart = referrals.data?.data.data?.byDomain?.slice(0, 6) ?? [];
-  const recentVisits = summary?.recentVisits ?? [];
+  const name = profile.data?.name?.split(" ")[0] ?? "Admin";
+  const summary = analytics.data;
+  const referralChart = referrals.data?.byDomain?.slice(0, 6) ?? [];
+  const recentVisits = Array.isArray(summary?.recentVisits) ? summary.recentVisits : [];
 
   const visitColumns = [
     {
@@ -78,7 +99,7 @@ export const Dashboard = () => {
   ];
 
   return (
-    <div>
+    <div className="admin-page">
       <PageHeader
         title={`Welcome back, ${name}`}
         subtitle="Portfolio overview and visitor insights"
@@ -94,11 +115,11 @@ export const Dashboard = () => {
         }
       />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={12} lg={6}>
+      <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+        <Col xs={12} sm={12} lg={6}>
           <StatCard label="Visits Today" value={summary?.visitsToday ?? 0} icon={Eye} loading={analytics.isLoading} />
         </Col>
-        <Col xs={24} sm={12} lg={6}>
+        <Col xs={12} sm={12} lg={6}>
           <StatCard
             label="Avg. Time"
             value={formatDuration(summary?.avgDurationSeconds ?? 0)}
@@ -106,25 +127,27 @@ export const Dashboard = () => {
             loading={analytics.isLoading}
           />
         </Col>
-        <Col xs={24} sm={12} lg={6}>
+        <Col xs={12} sm={12} lg={6}>
           <StatCard label="Top Referrer" value={summary?.topReferrer ?? "—"} icon={Link2} loading={analytics.isLoading} />
         </Col>
-        <Col xs={24} sm={12} lg={6}>
+        <Col xs={12} sm={12} lg={6}>
           <StatCard label="Top Country" value={summary?.topCountry ?? "—"} icon={Globe} loading={analytics.isLoading} />
         </Col>
       </Row>
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
         <Col xs={24} lg={14}>
           <Card className="admin-panel-card" title="Referral Sources">
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={referralChart}>
-                <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#a89a88", fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }} />
-                <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="admin-chart-wrap">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={Array.isArray(referralChart) ? referralChart : []} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
+                  <YAxis tick={{ fill: "#a89a88", fontSize: 10 }} width={32} />
+                  <Tooltip contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }} />
+                  <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </Card>
         </Col>
         <Col xs={24} lg={10}>
@@ -138,7 +161,7 @@ export const Dashboard = () => {
                 size="small"
                 rowKey="_id"
                 columns={visitColumns}
-                dataSource={recentVisits}
+                dataSource={Array.isArray(recentVisits) ? recentVisits : []}
                 pagination={false}
                 loading={analytics.isLoading}
                 scroll={{ x: 460 }}
@@ -150,11 +173,11 @@ export const Dashboard = () => {
       </Row>
 
       <Card className="admin-panel-card" title="Content">
-        <Row gutter={[16, 16]}>
+        <Row gutter={[12, 12]}>
           <Col xs={12} sm={6}>
             <StatCard
               label="Projects"
-              value={projects.data?.data.data.length ?? 0}
+              value={Array.isArray(projects.data) ? projects.data.length : 0}
               icon={Eye}
               loading={projects.isLoading}
             />
@@ -162,7 +185,7 @@ export const Dashboard = () => {
           <Col xs={12} sm={6}>
             <StatCard
               label="Skills"
-              value={skills.data?.data.data.length ?? 0}
+              value={Array.isArray(skills.data) ? skills.data.length : 0}
               icon={Eye}
               loading={skills.isLoading}
             />
@@ -170,7 +193,7 @@ export const Dashboard = () => {
           <Col xs={12} sm={6}>
             <StatCard
               label="Education"
-              value={academia.data?.data.data.length ?? 0}
+              value={Array.isArray(academia.data) ? academia.data.length : 0}
               icon={Eye}
               loading={academia.isLoading}
             />
@@ -178,7 +201,7 @@ export const Dashboard = () => {
           <Col xs={12} sm={6}>
             <StatCard
               label="Social Links"
-              value={social.data?.data.data.length ?? 0}
+              value={Array.isArray(social.data) ? social.data.length : 0}
               icon={Eye}
               loading={social.isLoading}
             />

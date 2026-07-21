@@ -58,12 +58,21 @@ export const Skills = () => {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <h2>Skills</h2>
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>Add Skill</Button>
       </div>
-      <Table rowKey="_id" columns={columns} dataSource={data} loading={isLoading} />
-      <Modal title={editing ? "Edit Skill" : "New Skill"} open={open} onCancel={() => setOpen(false)} footer={null}>
+      <div className="admin-table-scroll">
+        <Table
+          size="small"
+          rowKey="_id"
+          columns={columns}
+          dataSource={Array.isArray(data) ? data : []}
+          loading={isLoading}
+          scroll={{ x: 480 }}
+        />
+      </div>
+      <Modal title={editing ? "Edit Skill" : "New Skill"} open={open} onCancel={() => setOpen(false)} footer={null} destroyOnHidden>
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item name="name" label="Name" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="category" label="Category" rules={[{ required: true }]}><Input placeholder="Frontend, Backend, etc." /></Form.Item>
