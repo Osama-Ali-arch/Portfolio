@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { TextReveal } from "../components/TextReveal";
+import { useTheme } from "../components/ThemeProvider";
 import { ProjectCard } from "../components/ProjectCard";
+import { ProjectShowcase } from "./ProjectShowcase";
 import type { Project } from "../types";
 import "./ProjectsGallery.css";
 
@@ -9,44 +9,35 @@ interface ProjectsGalleryProps {
 }
 
 export const ProjectsGallery = ({ projects }: ProjectsGalleryProps) => {
-  const [selected, setSelected] = useState<Project | null>(null);
+  const { reducedMotion } = useTheme();
 
-  return (
-    <section id="projects" className="section projects">
-      <div className="projects__pin-wrap">
+  if (!projects.length) {
+    return (
+      <section id="projects" className="section projects projects--empty">
         <div className="container">
-          <TextReveal>
-            <p className="section-label">Selected Work</p>
-            <h2 className="section-title">Projects</h2>
-          </TextReveal>
+          <p className="projects__empty-copy">Projects will appear here once added from the admin panel.</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (reducedMotion) {
+    return (
+      <section id="projects" className="section projects projects--reduced">
+        <div className="container">
           <div className="projects__grid">
             {projects.map((project) => (
               <ProjectCard
                 key={project._id ?? project.title}
                 project={project}
                 featured={project.featured}
-                // animatedByParent — disabled with 3-act scroll triggers
-                onClick={() => setSelected(project)}
               />
             ))}
           </div>
         </div>
-      </div>
+      </section>
+    );
+  }
 
-      {selected && (
-        <div className="project-modal" onClick={() => setSelected(null)} role="dialog">
-          <div className="project-modal__content glass-panel" onClick={(e) => e.stopPropagation()}>
-            <button className="project-modal__close" onClick={() => setSelected(null)}>×</button>
-            <h2>{selected.title}</h2>
-            <p>{selected.description}</p>
-            <div className="project-card__tags">
-              {selected.technologies.map((t) => (
-                <span key={t} className="project-card__tag">{t}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
+  return <ProjectShowcase projects={projects} />;
 };

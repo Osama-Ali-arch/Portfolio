@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ExternalLink, Code2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { resolveUrl } from "../api/client";
 import type { Project } from "../types";
 import "./ProjectCard.css";
@@ -75,9 +75,9 @@ export const ProjectCard = ({ project, featured, animatedByParent, onClick }: Pr
       className={`project-card ${featured ? "project-card--featured" : ""}`}
       onClick={onClick}
       data-track={`project:${project.title}`}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && onClick?.()}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => e.key === "Enter" && onClick() : undefined}
     >
       <div className="project-card__image-wrap">
         <div ref={imgRef} className="project-card__image-reveal">
@@ -86,7 +86,6 @@ export const ProjectCard = ({ project, featured, animatedByParent, onClick }: Pr
         </div>
       </div>
       <div className="project-card__content">
-        <span className="section-label">{project.featured ? "Featured" : "Project"}</span>
         <h3 className="project-card__title">{project.title}</h3>
         <p className="project-card__desc">{project.description}</p>
         <div className="project-card__tags">
@@ -95,16 +94,14 @@ export const ProjectCard = ({ project, featured, animatedByParent, onClick }: Pr
           ))}
         </div>
         <div className="project-card__links">
-          {project.githubUrl && (
-            <a href={project.githubUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} data-track={`project-github:${project.title}`}>
-              <Code2 size={16} /> Code
-            </a>
-          )}
-          {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} data-track={`project-live:${project.title}`}>
-              <ExternalLink size={16} /> Live
-            </a>
-          )}
+          <button
+            type="button"
+            className="project-card__visit"
+            onClick={(e) => e.stopPropagation()}
+            data-track={`project-visit:${project.title}`}
+          >
+            <ExternalLink size={16} /> Visit Site
+          </button>
         </div>
       </div>
     </article>

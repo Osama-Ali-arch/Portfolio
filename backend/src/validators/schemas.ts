@@ -39,6 +39,14 @@ export const skillSchema = z.object({
   icon: z.string().optional(),
 });
 
+export const serviceSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  icon: z.string().optional(),
+  order: z.number().int().default(0),
+  featured: z.boolean().default(false),
+});
+
 export const academiaSchema = z.object({
   instituteName: z.string().min(1),
   degree: z.string().min(1),

@@ -2,7 +2,7 @@ import { connectDB } from "../config/db.js";
 import { Profile } from "../model/Profile.model.js";
 import { Project } from "../model/Projects.model.js";
 import { Skill } from "../model/Skills.model.js";
-import { Academia } from "../model/Academia.model.js";
+import { Service } from "../model/Service.model.js";
 import { SocialIcon } from "../model/SocialIcons.model.js";
 import mongoose from "mongoose";
 
@@ -13,14 +13,14 @@ const seed = async (): Promise<void> => {
     Profile.deleteMany({}),
     Project.deleteMany({}),
     Skill.deleteMany({}),
-    Academia.deleteMany({}),
+    Service.deleteMany({}),
     SocialIcon.deleteMany({}),
   ]);
 
   await Profile.create({
-    name: "Osama Haryal",
-    designation: "Full Stack Developer",
-    bio: "Passionate developer crafting immersive web experiences with modern technologies. I build scalable backends and cinematic frontends that tell stories through code.",
+    name: "Osama Ali",
+    designation: "Full Stack Developer, Product Engineer",
+    bio: "I help founders and teams ship polished digital products — from cinematic frontends to reliable APIs and admin systems. Available for focused project work and ongoing partnership.",
     profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
     email: "osama@example.com",
     phone: "+92 300 0000000",
@@ -68,23 +68,41 @@ const seed = async (): Promise<void> => {
     { name: "GSAP", level: 82, category: "Creative", icon: "gsap" },
   ]);
 
-  await Academia.insertMany([
+  await Service.insertMany([
     {
-      instituteName: "University of Engineering",
-      degree: "Bachelor of Science",
-      fieldOfStudy: "Computer Science",
-      startYear: 2018,
-      endYear: 2022,
-      grade: "3.8 GPA",
-      description: "Focused on software engineering and web technologies.",
+      title: "Full-Stack Web Apps",
+      description: "End-to-end product builds — React frontends, Node APIs, and production-ready deployment.",
+      icon: "layers",
+      order: 1,
+      featured: true,
     },
     {
-      instituteName: "Tech Bootcamp",
-      degree: "Certificate",
-      fieldOfStudy: "Full Stack Development",
-      startYear: 2022,
-      endYear: 2022,
-      description: "Intensive program covering MERN stack and DevOps basics.",
+      title: "Product Frontends",
+      description: "Cinematic, responsive interfaces with motion, clear hierarchy, and conversion-focused UX.",
+      icon: "layout",
+      order: 2,
+      featured: true,
+    },
+    {
+      title: "APIs & Admin Panels",
+      description: "Secure backends, dashboards, and content systems so you can manage the product yourself.",
+      icon: "server",
+      order: 3,
+      featured: false,
+    },
+    {
+      title: "Performance & SEO",
+      description: "Faster loads, cleaner metadata, and technical foundations that help your site get found.",
+      icon: "zap",
+      order: 4,
+      featured: false,
+    },
+    {
+      title: "Ongoing Support",
+      description: "Retainer-style maintenance, iterations, and feature work after launch.",
+      icon: "life-buoy",
+      order: 5,
+      featured: false,
     },
   ]);
 

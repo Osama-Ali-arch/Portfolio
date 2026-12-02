@@ -2,20 +2,20 @@ import type { Request, Response } from "express";
 import { Profile } from "../model/Profile.model.js";
 import { Project } from "../model/Projects.model.js";
 import { Skill } from "../model/Skills.model.js";
-import { Academia } from "../model/Academia.model.js";
+import { Service } from "../model/Service.model.js";
 import { SocialIcon } from "../model/SocialIcons.model.js";
 
 export const getPortfolio = async (_req: Request, res: Response): Promise<void> => {
-  const [profile, projects, skills, academia, social] = await Promise.all([
+  const [profile, projects, skills, services, social] = await Promise.all([
     Profile.findOne(),
     Project.find().sort({ featured: -1, createdAt: -1 }),
     Skill.find().sort({ category: 1, level: -1 }),
-    Academia.find().sort({ startYear: -1 }),
+    Service.find().sort({ order: 1, createdAt: 1 }),
     SocialIcon.find().sort({ createdAt: 1 }),
   ]);
 
   res.json({
     success: true,
-    data: { profile, projects, skills, academia, social },
+    data: { profile, projects, skills, services, social },
   });
 };

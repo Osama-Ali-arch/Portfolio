@@ -1,62 +1,73 @@
 :root,
 [data-theme="dark"] {
-  --bg-deep: #181818;
-  --bg-panel: #242424;
-  --bg-elevated: #2a2a2a;
-  --bg-glass: rgba(36, 36, 36, 0.88);
-  --accent-gold: #f5c842;
-  --accent-orange: #ff8c2a;
-  --accent-amber: #ffb020;
-  --accent-warm: #e8a030;
-  --neon-cyan: #f5c842;
-  --neon-magenta: #ff8c2a;
-  --neon-violet: #e8a030;
-  --neon-amber: #ffb020;
-  --text-primary: #f0f0f0;
-  --text-muted: #a0a0a0;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --glow-gold: 0 0 30px rgba(245, 200, 66, 0.2);
-  --glow-orange: 0 0 30px rgba(255, 140, 42, 0.18);
+  --bg-deep: #000000;
+  --bg-panel: #070b0a;
+  --bg-elevated: #0e1513;
+  --bg-glass: rgba(7, 11, 10, 0.92);
+  --accent-gold: #5eead4;
+  --accent-orange: #38bdf8;
+  --accent-amber: #99f6e4;
+  --accent-warm: #2dd4bf;
+  --neon-cyan: #5eead4;
+  --neon-magenta: #fb7185;
+  --neon-violet: #38bdf8;
+  --neon-amber: #a7f3d0;
+  --text-primary: #eef8f6;
+  --text-muted: #8aa39e;
+  --border-subtle: rgba(94, 234, 212, 0.12);
+  --glow-gold: 0 0 30px rgba(94, 234, 212, 0.22);
+  --glow-orange: 0 0 30px rgba(56, 189, 248, 0.2);
   --glow-cyan: var(--glow-gold);
-  --glow-magenta: var(--glow-orange);
-  --gradient-hero: linear-gradient(135deg, #ffd060 0%, #ff8c2a 45%, #f5a623 100%);
-  --section-title-color: #ffd060;
+  --glow-magenta: 0 0 28px rgba(251, 113, 133, 0.18);
+  --gradient-hero: linear-gradient(135deg, #5eead4 0%, #38bdf8 48%, #fb7185 100%);
+  --section-title-color: #7dd3fc;
+  --bg-base-gradient:
+    radial-gradient(ellipse 90% 60% at 15% -10%, rgba(94, 234, 212, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 95% 10%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 55% at 50% 100%, rgba(251, 113, 133, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 70% 55%, rgba(45, 212, 191, 0.08) 0%, transparent 60%),
+    linear-gradient(165deg, #000000 0%, #020808 40%, #000000 100%);
   --gradient-mesh:
-    radial-gradient(ellipse at 15% 40%, rgba(255, 176, 32, 0.08) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 15%, rgba(255, 140, 42, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 55% 85%, rgba(245, 200, 66, 0.05) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 50%, rgba(255, 120, 20, 0.03) 0%, transparent 70%);
+    radial-gradient(ellipse at 12% 35%, rgba(94, 234, 212, 0.1) 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 18%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 55% 88%, rgba(251, 113, 133, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(45, 212, 191, 0.04) 0%, transparent 70%);
   --app-overlay-gradient:
-    radial-gradient(ellipse at 30% 20%, rgba(255, 176, 32, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 80%, rgba(255, 140, 42, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse at 28% 18%, rgba(94, 234, 212, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 72% 82%, rgba(56, 189, 248, 0.06) 0%, transparent 50%);
 }
 
 [data-theme="light"] {
-  --bg-deep: #f8f8f8;
+  --bg-deep: #f3faf8;
   --bg-panel: #ffffff;
   --bg-elevated: #ffffff;
   --bg-glass: rgba(255, 255, 255, 0.92);
-  --accent-gold: #c8860a;
-  --accent-orange: #d4620a;
-  --accent-amber: #e8940a;
-  --accent-warm: #b8730a;
-  --neon-cyan: #c8860a;
-  --neon-magenta: #d4620a;
-  --neon-violet: #b8730a;
-  --neon-amber: #e8940a;
-  --text-primary: #1a1a1a;
-  --text-muted: #666666;
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --glow-gold: 0 0 30px rgba(200, 134, 10, 0.2);
-  --glow-orange: 0 0 30px rgba(212, 98, 10, 0.18);
+  --accent-gold: #0f766e;
+  --accent-orange: #0369a1;
+  --accent-amber: #0d9488;
+  --accent-warm: #155e75;
+  --neon-cyan: #0f766e;
+  --neon-magenta: #e11d48;
+  --neon-violet: #0369a1;
+  --neon-amber: #0d9488;
+  --text-primary: #0c1a17;
+  --text-muted: #5b716c;
+  --border-subtle: rgba(15, 118, 110, 0.12);
+  --glow-gold: 0 0 30px rgba(15, 118, 110, 0.18);
+  --glow-orange: 0 0 30px rgba(3, 105, 161, 0.16);
   --glow-cyan: var(--glow-gold);
-  --glow-magenta: var(--glow-orange);
-  --gradient-hero: linear-gradient(135deg, #c8860a 0%, #d4620a 50%, #e8940a 100%);
-  --section-title-color: #a06208;
+  --glow-magenta: 0 0 28px rgba(225, 29, 72, 0.14);
+  --gradient-hero: linear-gradient(135deg, #0f766e 0%, #0369a1 50%, #be123c 100%);
+  --section-title-color: #0e7490;
+  --bg-base-gradient:
+    radial-gradient(ellipse 90% 60% at 10% -5%, rgba(15, 118, 110, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 15%, rgba(3, 105, 161, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 55% at 50% 105%, rgba(190, 18, 60, 0.08) 0%, transparent 55%),
+    linear-gradient(165deg, #f3faf8 0%, #e8f6f3 45%, #f3faf8 100%);
   --gradient-mesh:
-    radial-gradient(ellipse at 20% 50%, rgba(200, 134, 10, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(212, 98, 10, 0.08) 0%, transparent 50%);
+    radial-gradient(ellipse at 20% 50%, rgba(15, 118, 110, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(3, 105, 161, 0.08) 0%, transparent 50%);
   --app-overlay-gradient:
-    radial-gradient(ellipse at 30% 20%, rgba(200, 134, 10, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 80%, rgba(212, 98, 10, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse at 30% 20%, rgba(15, 118, 110, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(3, 105, 161, 0.05) 0%, transparent 50%);
 }

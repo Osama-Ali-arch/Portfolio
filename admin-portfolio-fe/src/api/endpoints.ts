@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Profile, Project, Skill, Academia, SocialIcon } from "../types";
+import type { Profile, Project, Skill, Service, SocialIcon } from "../types";
 
 export const authApi = {
   login: (username: string, password: string) =>
@@ -26,11 +26,11 @@ export const skillsApi = {
   delete: (id: string) => api.delete(`/skills/${id}`),
 };
 
-export const academiaApi = {
-  getAll: () => api.get<{ data: Academia[] }>("/academia"),
-  create: (data: Academia) => api.post<{ data: Academia }>("/academia", data),
-  update: (id: string, data: Academia) => api.put<{ data: Academia }>(`/academia/${id}`, data),
-  delete: (id: string) => api.delete(`/academia/${id}`),
+export const servicesApi = {
+  getAll: () => api.get<{ data: Service[] }>("/services"),
+  create: (data: Service) => api.post<{ data: Service }>("/services", data),
+  update: (id: string, data: Service) => api.put<{ data: Service }>(`/services/${id}`, data),
+  delete: (id: string) => api.delete(`/services/${id}`),
 };
 
 export const socialApi = {

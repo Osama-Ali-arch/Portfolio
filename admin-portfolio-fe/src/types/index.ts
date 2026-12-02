@@ -30,15 +30,13 @@ export interface Skill {
   icon?: string;
 }
 
-export interface Academia {
+export interface Service {
   _id?: string;
-  instituteName: string;
-  degree: string;
-  fieldOfStudy: string;
-  startYear: number;
-  endYear?: number;
-  grade?: string;
-  description?: string;
+  title: string;
+  description: string;
+  icon?: string;
+  order: number;
+  featured: boolean;
 }
 
 export interface SocialIcon {

@@ -12,7 +12,7 @@ export const PageHeader = ({ title, subtitle, action }: PageHeaderProps) => (
       <h1 className="admin-heading" style={{ fontSize: "1.75rem", marginBottom: 4 }}>
         {title}
       </h1>
-      {subtitle && <p style={{ color: "#a89a88", margin: 0 }}>{subtitle}</p>}
+      {subtitle && <p style={{ color: "#8aa39e", margin: 0 }}>{subtitle}</p>}
     </div>
     {action ? <div className="admin-page-header__action">{action}</div> : null}
   </div>
