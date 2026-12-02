@@ -5,7 +5,7 @@ import {
   UserOutlined,
   ProjectOutlined,
   ToolOutlined,
-  BookOutlined,
+  AppstoreOutlined,
   ShareAltOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
@@ -25,7 +25,7 @@ const routeTitles: Record<string, string> = {
   "/profile": "Profile",
   "/projects": "Projects",
   "/skills": "Skills",
-  "/academia": "Education",
+  "/services": "Services",
   "/social": "Social Links",
 };
 
@@ -47,7 +47,7 @@ const menuItems = [
       { key: "/profile", icon: <UserOutlined />, label: "Profile" },
       { key: "/projects", icon: <ProjectOutlined />, label: "Projects" },
       { key: "/skills", icon: <ToolOutlined />, label: "Skills" },
-      { key: "/academia", icon: <BookOutlined />, label: "Education" },
+      { key: "/services", icon: <AppstoreOutlined />, label: "Services" },
       { key: "/social", icon: <ShareAltOutlined />, label: "Social Links" },
     ],
   },
@@ -100,8 +100,8 @@ export const AdminLayout = () => {
           onClose={() => setDrawerOpen(false)}
           width={280}
           styles={{
-            body: { padding: 0, background: "#001529" },
-            header: { background: "#001529", borderBottom: "1px solid rgba(255,255,255,0.08)" },
+            body: { padding: 0, background: "#000000" },
+            header: { background: "#000000", borderBottom: "1px solid rgba(255,255,255,0.08)" },
           }}
           className="admin-mobile-drawer"
         >
@@ -118,7 +118,7 @@ export const AdminLayout = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "#121212",
+            background: "#050505",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 16, minWidth: 0 }}>
@@ -153,7 +153,7 @@ export const AdminLayout = () => {
               icon={<LinkOutlined />}
               href={PUBLIC_SITE}
               target="_blank"
-              style={{ color: "#a89a88" }}
+              style={{ color: "#8aa39e" }}
             >
               {!isMobile && "Live Site"}
             </Button>
@@ -161,7 +161,7 @@ export const AdminLayout = () => {
               type="text"
               icon={<LogoutOutlined />}
               onClick={logout}
-              style={{ color: "#a89a88" }}
+              style={{ color: "#8aa39e" }}
             >
               {!isMobile && "Logout"}
             </Button>

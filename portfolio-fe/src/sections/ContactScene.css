@@ -10,7 +10,7 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(245, 200, 66, calc(0.1 * var(--contact-glow))) 0%,
+    rgba(94, 234, 212, calc(0.12 * var(--contact-glow))) 0%,
     transparent 65%
   );
 }

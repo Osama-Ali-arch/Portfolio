@@ -9,7 +9,7 @@ import { Analytics } from "./pages/Analytics";
 import { Profile } from "./pages/Profile";
 import { Projects } from "./pages/Projects";
 import { Skills } from "./pages/Skills";
-import { AcademiaPage } from "./pages/Academia";
+import { ServicesPage } from "./pages/Services";
 import { Social } from "./pages/Social";
 import { adminTheme } from "./styles/admin-theme";
 
@@ -35,7 +35,7 @@ function App() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="projects" element={<Projects />} />
                 <Route path="skills" element={<Skills />} />
-                <Route path="academia" element={<AcademiaPage />} />
+                <Route path="services" element={<ServicesPage />} />
                 <Route path="social" element={<Social />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

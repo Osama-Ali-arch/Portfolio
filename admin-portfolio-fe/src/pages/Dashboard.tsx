@@ -13,7 +13,7 @@ import dayjs from "dayjs";
 import {
   projectsApi,
   skillsApi,
-  academiaApi,
+  servicesApi,
   socialApi,
   analyticsApi,
   profileApi,
@@ -46,9 +46,9 @@ export const Dashboard = () => {
     queryKey: ["skills"],
     queryFn: async () => (await skillsApi.getAll()).data.data,
   });
-  const academia = useQuery({
-    queryKey: ["academia"],
-    queryFn: async () => (await academiaApi.getAll()).data.data,
+  const services = useQuery({
+    queryKey: ["services"],
+    queryFn: async () => (await servicesApi.getAll()).data.data,
   });
   const social = useQuery({
     queryKey: ["social"],
@@ -141,10 +141,10 @@ export const Dashboard = () => {
             <div className="admin-chart-wrap">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={Array.isArray(referralChart) ? referralChart : []} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                  <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
-                  <YAxis tick={{ fill: "#a89a88", fontSize: 10 }} width={32} />
-                  <Tooltip contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }} />
-                  <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
+                  <XAxis dataKey="domain" tick={{ fill: "#8aa39e", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
+                  <YAxis tick={{ fill: "#8aa39e", fontSize: 10 }} width={32} />
+                  <Tooltip contentStyle={{ background: "#0a0a0a", border: "1px solid rgba(255,255,255,0.08)" }} />
+                  <Bar dataKey="count" fill="#5eead4" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -192,10 +192,10 @@ export const Dashboard = () => {
           </Col>
           <Col xs={12} sm={6}>
             <StatCard
-              label="Education"
-              value={Array.isArray(academia.data) ? academia.data.length : 0}
+              label="Services"
+              value={Array.isArray(services.data) ? services.data.length : 0}
               icon={Eye}
-              loading={academia.isLoading}
+              loading={services.isLoading}
             />
           </Col>
           <Col xs={12} sm={6}>

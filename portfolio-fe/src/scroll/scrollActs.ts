@@ -1,9 +1,9 @@
 export const SECTION_IDS = {
   hero: "hero",
   about: "about",
+  services: "services",
   skills: "skills",
   projects: "projects",
-  education: "education",
   contact: "contact",
 } as const;
 
@@ -36,14 +36,14 @@ export const getSectionProgress = (sectionId: string): number => {
 };
 
 let cachedScrollY = -1;
-let cachedSectionProgress = { projects: 0, education: 0 };
+let cachedSectionProgress = { projects: 0, services: 0 };
 
 export const getSectionProgressesCached = (scrollY: number) => {
   if (scrollY === cachedScrollY) return cachedSectionProgress;
   cachedScrollY = scrollY;
   cachedSectionProgress = {
     projects: getSectionProgress(SECTION_IDS.projects),
-    education: getSectionProgress(SECTION_IDS.education),
+    services: getSectionProgress(SECTION_IDS.services),
   };
   return cachedSectionProgress;
 };
@@ -55,7 +55,7 @@ export interface ActVisualState {
   lineOpacity: number;
   codeLayerOpacity: number;
   projectsProgress: number;
-  educationProgress: number;
+  servicesProgress: number;
 }
 
 export const computeActVisualState = (
@@ -63,12 +63,12 @@ export const computeActVisualState = (
   scrollY?: number
 ): ActVisualState => {
   const act = getActFromProgress(scrollProgress);
-  const { projects: projectsProgress, education: educationProgress } =
+  const { projects: projectsProgress, services: servicesProgress } =
     scrollY !== undefined
       ? getSectionProgressesCached(scrollY)
       : {
           projects: getSectionProgress(SECTION_IDS.projects),
-          education: getSectionProgress(SECTION_IDS.education),
+          services: getSectionProgress(SECTION_IDS.services),
         };
 
   let networkIntensity = 1;
@@ -77,8 +77,8 @@ export const computeActVisualState = (
 
   if (act === 2) {
     lineOpacity = 0.09 + projectsProgress * 0.05;
-    if (educationProgress > 0.35) {
-      codeLayerOpacity = Math.max(0.4, 1 - educationProgress * 0.5);
+    if (servicesProgress > 0.35) {
+      codeLayerOpacity = Math.max(0.4, 1 - servicesProgress * 0.5);
     }
   } else if (act === 3) {
     const act3t = (scrollProgress - ACT2_END) / (1 - ACT2_END);
@@ -94,7 +94,7 @@ export const computeActVisualState = (
     lineOpacity,
     codeLayerOpacity,
     projectsProgress,
-    educationProgress,
+    servicesProgress,
   };
 };
 

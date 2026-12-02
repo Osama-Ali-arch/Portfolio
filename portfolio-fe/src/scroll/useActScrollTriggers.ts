@@ -17,7 +17,7 @@ export const useActScrollTriggers = (enabled: boolean) => {
       const projects = document.getElementById(SECTION_IDS.projects);
       const projectsPin = document.querySelector(".projects__pin-wrap");
       const skills = document.getElementById(SECTION_IDS.skills);
-      const education = document.getElementById(SECTION_IDS.education);
+      const services = document.getElementById(SECTION_IDS.services);
       const contact = document.getElementById(SECTION_IDS.contact);
       const contactBtn = document.querySelector(".contact__email-btn");
 
@@ -104,20 +104,21 @@ export const useActScrollTriggers = (enabled: boolean) => {
         }
       }
 
-      if (education) {
-        const timeline = education.querySelector(".education__timeline");
-        if (timeline) {
+      if (services) {
+        const items = services.querySelectorAll(".services__item");
+        if (items.length) {
           gsap.fromTo(
-            timeline,
-            { opacity: 0.5, x: -30 },
+            items,
+            { opacity: 0.45, y: 24 },
             {
               opacity: 1,
-              x: 0,
+              y: 0,
+              stagger: 0.08,
               ease: "power2.out",
               scrollTrigger: {
-                trigger: education,
+                trigger: services,
                 start: "top 85%",
-                end: "top 50%",
+                end: "top 45%",
                 scrub: 1,
               },
             }

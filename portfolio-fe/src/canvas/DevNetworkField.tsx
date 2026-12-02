@@ -8,7 +8,7 @@ const NODE_COUNT = 38;
 const CONNECT_DIST = 4.0;
 const MIN_NODE_GAP = 3.2;
 const BASE_LINE_OPACITY = 0.09;
-const NODE_COLORS = ["#f5c842", "#ff8c2a", "#6ec4ff", "#ffd060", "#ffaa55"];
+const NODE_COLORS = ["#5eead4", "#38bdf8", "#fb7185", "#99f6e4", "#7dd3fc"];
 
 type Node = { x: number; y: number; z: number; phase: number };
 
@@ -159,7 +159,7 @@ export const DevNetworkField = () => {
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[linePositions, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial color="#f5c842" transparent opacity={BASE_LINE_OPACITY} depthWrite={false} />
+        <lineBasicMaterial color="#5eead4" transparent opacity={BASE_LINE_OPACITY} depthWrite={false} />
       </lineSegments>
 
       <points ref={nodesRef}>

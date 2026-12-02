@@ -27,7 +27,7 @@
   height: 420px;
   top: 10%;
   left: -8%;
-  background: radial-gradient(circle, rgba(255, 176, 32, 0.35) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.35) 0%, transparent 70%);
   animation: orbFloat1 14s ease-in-out infinite;
 }
 
@@ -36,7 +36,7 @@
   height: 360px;
   bottom: 5%;
   right: -5%;
-  background: radial-gradient(circle, rgba(255, 140, 42, 0.3) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 70%);
   animation: orbFloat2 18s ease-in-out infinite;
 }
 
@@ -62,7 +62,7 @@
   line-height: 1.2;
   font-weight: 600;
   color: var(--accent-gold);
-  text-shadow: 0 0 20px rgba(245, 200, 66, 0.15);
+  text-shadow: 0 0 22px rgba(94, 234, 212, 0.2);
   margin: 0.5rem 0 1rem;
   min-height: 1.2em;
   transform-origin: center center;
@@ -77,43 +77,38 @@
   min-height: 1.5em;
 }
 
-.hero__resume {
+.hero__cta {
   margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
   min-height: 2.75rem;
 }
 
-.hero__scroll {
-  margin-top: 3.5rem;
-  display: flex;
-  flex-direction: column;
+.hero__project-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  animation: heroScrollFadeIn 0.6s ease forwards;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #04110e;
+  background: var(--gradient-hero);
+  transition: transform 0.25s, box-shadow 0.25s;
 }
 
-@keyframes heroScrollFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.hero__scroll-line {
-  width: 1px;
-  height: 60px;
-  background: linear-gradient(to bottom, var(--accent-gold), transparent);
-  animation: scrollPulse 2s ease-in-out infinite;
-}
-
-@keyframes scrollPulse {
-  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
-  50% { opacity: 1; transform: scaleY(1); }
+.hero__project-btn:hover {
+  transform: scale(1.04);
+  box-shadow: var(--glow-gold);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__scroll-line,
   .hero__orb--1,
   .hero__orb--2 {
     animation: none;

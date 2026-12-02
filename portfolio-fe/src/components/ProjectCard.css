@@ -94,17 +94,24 @@
   margin-top: auto;
 }
 
-.project-card__links a {
+.project-card__links a,
+.project-card__visit {
   display: flex;
   align-items: center;
   gap: 0.35rem;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.85rem;
+  font-family: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   transition: color 0.2s;
 }
 
-.project-card__links a:hover {
+.project-card__links a:hover,
+.project-card__visit:hover {
   color: var(--neon-magenta);
 }
 

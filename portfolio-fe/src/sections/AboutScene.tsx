@@ -12,8 +12,8 @@ export const AboutScene = ({ profile }: AboutSceneProps) => (
   <section id="about" className="section about">
     <div className="container about__grid">
       <TextReveal>
-        <p className="section-label">About Me</p>
-        <h2 className="section-title">Building digital experiences</h2>
+        <p className="section-label">The Studio</p>
+        <h2 className="section-title">Building products that ship</h2>
       </TextReveal>
       <div className="about__content">
         <TextReveal delay={0.2}>

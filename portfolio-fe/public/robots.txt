@@ -1,0 +1,5 @@
+# https://osama-portfolio-eight.vercel.app/
+User-agent: *
+Allow: /
+
+Sitemap: https://osama-portfolio-eight.vercel.app/sitemap.xml

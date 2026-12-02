@@ -21,7 +21,7 @@ import type { Visit } from "../types";
 import { formatVisitLocation } from "../utils/formatLocation";
 
 const { RangePicker } = DatePicker;
-const PIE_COLORS = ["#f5c842", "#ff8c2a", "#6ec4ff", "#ffd060", "#ffaa55"];
+const PIE_COLORS = ["#5eead4", "#38bdf8", "#6ec4ff", "#99f6e4", "#fb7185"];
 
 const formatDuration = (seconds: number) => {
   if (seconds < 60) return `${seconds}s`;
@@ -160,12 +160,12 @@ export const Analytics = () => {
                 data={Array.isArray(referralsData?.byDomain) ? referralsData.byDomain : []}
                 margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
               >
-                <XAxis dataKey="domain" tick={{ fill: "#a89a88", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
-                <YAxis tick={{ fill: "#a89a88", fontSize: 10 }} width={32} />
+                <XAxis dataKey="domain" tick={{ fill: "#8aa39e", fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
+                <YAxis tick={{ fill: "#8aa39e", fontSize: 10 }} width={32} />
                 <Tooltip
-                  contentStyle={{ background: "#242424", border: "1px solid rgba(255,255,255,0.08)" }}
+                  contentStyle={{ background: "#0a0a0a", border: "1px solid rgba(255,255,255,0.08)" }}
                 />
-                <Bar dataKey="count" fill="#f5c842" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#5eead4" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -221,7 +221,7 @@ export const Analytics = () => {
           pagination={{ pageSize: 20, simple: true }}
           expandable={{
             expandedRowRender: (record) => (
-              <div style={{ color: "#a89a88", wordBreak: "break-word" }}>
+              <div style={{ color: "#8aa39e", wordBreak: "break-word" }}>
                 {record.clicks?.length ? (
                   record.clicks.map((c, i) => (
                     <div key={i}>
@@ -247,7 +247,7 @@ export const Analytics = () => {
         action={
           <RangePicker
             onChange={(dates) => setDateRange(dates)}
-            style={{ borderColor: "rgba(245,200,66,0.2)", width: "100%" }}
+            style={{ borderColor: "rgba(94, 234, 212,0.2)", width: "100%" }}
           />
         }
       />

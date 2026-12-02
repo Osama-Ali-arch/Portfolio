@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..12,500;0,6..12,600;1,6..12,500;1,6..12,600&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap");
 
 html {
   scroll-behavior: auto;
@@ -22,7 +22,9 @@ html.lenis, html.lenis body {
 
 body {
   font-family: "DM Sans", sans-serif;
-  background: var(--bg-deep);
+  background-color: var(--bg-deep);
+  background-image: var(--bg-base-gradient);
+  background-attachment: fixed;
   color: var(--text-primary);
   overflow-x: hidden;
   -ms-overflow-style: none;
@@ -54,7 +56,7 @@ h1, h2, h3, .display {
   font-size: clamp(1.75rem, 4vw, 3rem);
   margin-bottom: 2rem;
   color: var(--section-title-color);
-  text-shadow: 0 0 18px rgba(255, 208, 96, 0.12);
+  text-shadow: 0 0 18px rgba(125, 211, 252, 0.18);
   -webkit-text-fill-color: var(--section-title-color);
 }
 

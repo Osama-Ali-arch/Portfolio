@@ -43,10 +43,10 @@ export const ContactScene = ({ profile, social }: ContactSceneProps) => {
       <div className="contact__spotlight" aria-hidden="true" />
       <div className="container contact__inner">
         <TextReveal>
-          <p className="section-label">Get in Touch</p>
-          <h2 className="section-title">Let's work together</h2>
+          <p className="section-label">Start a Project</p>
+          <h2 className="section-title">Let's build something</h2>
           <p className="contact__subtitle">
-            Have a project in mind? I'd love to hear about it.
+            Tell me about your product, timeline, and goals — I'll reply with next steps.
           </p>
         </TextReveal>
         {profile?.email && (
