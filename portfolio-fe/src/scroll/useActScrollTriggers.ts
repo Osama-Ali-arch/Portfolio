@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useTheme } from "../components/ThemeProvider";
+import { useTheme } from "../components/themeContext";
 import { SECTION_IDS } from "./scrollActs";
 
 gsap.registerPlugin(ScrollTrigger);

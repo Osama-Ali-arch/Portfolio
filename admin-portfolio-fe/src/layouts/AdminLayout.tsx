@@ -1,181 +1,100 @@
-import { useState } from "react";
-import { Layout, Menu, Button, Breadcrumb, Drawer, Grid } from "antd";
+import { Suspense, useState } from "react";
+import { Button, Drawer, Spin } from "antd";
 import {
-  DashboardOutlined,
-  UserOutlined,
-  ProjectOutlined,
-  ToolOutlined,
-  AppstoreOutlined,
-  ShareAltOutlined,
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  BarChartOutlined,
-  LinkOutlined,
-} from "@ant-design/icons";
-import { Outlet, useNavigate, useLocation, Link } from "react-router-dom";
+  ChartNoAxesCombined, ExternalLink, FolderKanban, Gauge, LayoutGrid, Link2,
+  LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun, UserRound, Wrench,
+} from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { logout } from "../hooks/useAuth";
+import { publicSiteUrl } from "../site";
+import type { AdminAppearance } from "../styles/admin-theme";
 
-const { Header, Sider, Content } = Layout;
-const { useBreakpoint } = Grid;
-
-const routeTitles: Record<string, string> = {
-  "/": "Dashboard",
-  "/analytics": "Analytics",
-  "/profile": "Profile",
-  "/projects": "Projects",
-  "/skills": "Skills",
-  "/services": "Services",
-  "/social": "Social Links",
-};
-
-const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL || "http://localhost:5173";
-
-const menuItems = [
+const sections = [
   {
-    type: "group" as const,
-    label: "Overview",
-    children: [
-      { key: "/", icon: <DashboardOutlined />, label: "Dashboard" },
-      { key: "/analytics", icon: <BarChartOutlined />, label: "Analytics" },
+    title: "Overview",
+    links: [
+      { path: "/", label: "Dashboard", icon: Gauge },
+      { path: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+      { path: "/search-console", label: "Google Search", icon: Search },
     ],
   },
   {
-    type: "group" as const,
-    label: "Content",
-    children: [
-      { key: "/profile", icon: <UserOutlined />, label: "Profile" },
-      { key: "/projects", icon: <ProjectOutlined />, label: "Projects" },
-      { key: "/skills", icon: <ToolOutlined />, label: "Skills" },
-      { key: "/services", icon: <AppstoreOutlined />, label: "Services" },
-      { key: "/social", icon: <ShareAltOutlined />, label: "Social Links" },
+    title: "Content",
+    links: [
+      { path: "/profile", label: "Profile", icon: UserRound },
+      { path: "/projects", label: "Projects", icon: FolderKanban },
+      { path: "/skills", label: "Skills", icon: Wrench },
+      { path: "/services", label: "Services", icon: LayoutGrid },
+      { path: "/social", label: "Social links", icon: Link2 },
+      { path: "/site-settings", label: "Site settings", icon: Settings },
     ],
   },
 ];
 
-const SidebarBrand = ({ collapsed }: { collapsed?: boolean }) => (
-  <div className="admin-sidebar-brand">
-    <span className="admin-sidebar-brand__dot" />
-    {!collapsed && <span>Portfolio Admin</span>}
-  </div>
-);
+function Navigation({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  return (
+    <>
+      <Link className="admin-brand" to="/" onClick={onNavigate} aria-label="Portfolio dashboard">
+        <span className="admin-brand__mark" aria-hidden="true">OA</span>
+        {!collapsed && <span><strong>Osama Ali</strong><small>Portfolio admin</small></span>}
+      </Link>
+      <nav className="admin-nav" aria-label="Admin navigation">
+        {sections.map(({ title, links }) => (
+          <div className="admin-nav__group" key={title}>
+            {!collapsed && <p className="admin-nav__label">{title}</p>}
+            {links.map(({ path, label, icon: Icon }) => (
+              <NavLink key={path} to={path} end={path === "/"} onClick={onNavigate} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined}>
+                <Icon size={18} aria-hidden="true" />
+                {!collapsed && <span>{label}</span>}
+              </NavLink>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </>
+  );
+}
 
-export const AdminLayout = () => {
+export function AdminLayout({ appearance, toggleAppearance }: { appearance: AdminAppearance; toggleAppearance: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const screens = useBreakpoint();
-  const isMobile = screens.md === false;
-  const navigate = useNavigate();
-  const location = useLocation();
-  const pageTitle = routeTitles[location.pathname] ?? "Admin";
-
-  const onMenuClick = ({ key }: { key: string }) => {
-    navigate(key);
-    if (isMobile) setDrawerOpen(false);
-  };
-
-  const sidebarMenu = (
-    <Menu
-      theme="dark"
-      mode="inline"
-      selectedKeys={[location.pathname]}
-      items={menuItems}
-      onClick={onMenuClick}
-    />
-  );
+  const { pathname } = useLocation();
+  const pageTitle = sections.flatMap(({ links }) => links).find(({ path }) => path === pathname)?.label ?? "Admin";
+  const themeLabel = appearance === "dark" ? "Switch to light mode" : "Switch to dark mode";
 
   return (
-    <Layout className="admin-shell" style={{ minHeight: "100vh" }}>
-      {!isMobile && (
-        <Sider trigger={null} collapsible collapsed={collapsed} theme="dark" width={240}>
-          <SidebarBrand collapsed={collapsed} />
-          {sidebarMenu}
-        </Sider>
-      )}
+    <div className={collapsed ? "admin-shell admin-shell--compact" : "admin-shell"}>
+      <a className="admin-skip-link" href="#admin-main">Skip to content</a>
+      <aside className="admin-sidebar">
+        <Navigation collapsed={collapsed} />
+      </aside>
 
-      {isMobile && (
-        <Drawer
-          placement="left"
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          width={280}
-          styles={{
-            body: { padding: 0, background: "#000000" },
-            header: { background: "#000000", borderBottom: "1px solid rgba(255,255,255,0.08)" },
-          }}
-          className="admin-mobile-drawer"
-        >
-          <SidebarBrand />
-          {sidebarMenu}
-        </Drawer>
-      )}
+      <Drawer title="Admin menu" placement="left" open={drawerOpen} onClose={() => setDrawerOpen(false)} size={272} className="admin-mobile-drawer">
+        <Navigation onNavigate={() => setDrawerOpen(false)} />
+      </Drawer>
 
-      <Layout className="admin-main">
-        <Header
-          className="admin-layout-header"
-          style={{
-            padding: isMobile ? "0 12px" : "0 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            background: "#050505",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 16, minWidth: 0 }}>
-            <Button
-              type="text"
-              aria-label={isMobile ? "Toggle menu" : "Collapse sidebar"}
-              icon={
-                isMobile
-                  ? drawerOpen
-                    ? <MenuFoldOutlined />
-                    : <MenuUnfoldOutlined />
-                  : collapsed
-                    ? <MenuUnfoldOutlined />
-                    : <MenuFoldOutlined />
-              }
-              onClick={() =>
-                isMobile ? setDrawerOpen((open) => !open) : setCollapsed((c) => !c)
-              }
-              style={{ color: "#faf6f0", flexShrink: 0 }}
-            />
-            <Breadcrumb
-              className="admin-breadcrumb"
-              items={[
-                { title: <Link to="/">Admin</Link> },
-                { title: pageTitle },
-              ]}
-            />
+      <div className="admin-main">
+        <header className="admin-layout-header">
+          <div className="admin-header__start">
+            <Button className="admin-header__mobile-menu" type="text" aria-label="Open navigation" icon={<Menu size={20} />} onClick={() => setDrawerOpen(true)} />
+            <Button className="admin-header__sidebar-toggle" type="text" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              icon={collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />} onClick={() => setCollapsed((value) => !value)} />
+            <nav className="admin-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Workspace</Link><span aria-hidden="true">/</span><span aria-current="page">{pageTitle}</span>
+            </nav>
           </div>
-          <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-            <Button
-              type="text"
-              icon={<LinkOutlined />}
-              href={PUBLIC_SITE}
-              target="_blank"
-              style={{ color: "#8aa39e" }}
-            >
-              {!isMobile && "Live Site"}
-            </Button>
-            <Button
-              type="text"
-              icon={<LogoutOutlined />}
-              onClick={logout}
-              style={{ color: "#8aa39e" }}
-            >
-              {!isMobile && "Logout"}
-            </Button>
+          <div className="admin-header__actions">
+            <a className="admin-public-link" href={publicSiteUrl} target="_blank" rel="noreferrer" aria-label="View portfolio">
+              <ExternalLink size={16} aria-hidden="true" /><span>View portfolio</span>
+            </a>
+            <Button aria-label={themeLabel} title={themeLabel} type="text" icon={appearance === "dark" ? <Sun size={18} /> : <Moon size={18} />} onClick={toggleAppearance} />
+            <Button aria-label="Sign out" title="Sign out" type="text" icon={<LogOut size={18} />} onClick={logout} />
           </div>
-        </Header>
-        <Content className="admin-layout-content" style={{ margin: isMobile ? 8 : 24 }}>
-          <div
-            className="admin-content-area"
-            style={{ padding: isMobile ? 12 : 24 }}
-          >
-            <Outlet />
-          </div>
-        </Content>
-      </Layout>
-    </Layout>
+        </header>
+        <main id="admin-main" tabIndex={-1} className="admin-layout-content">
+          <Suspense fallback={<div className="admin-route-loading"><Spin aria-label="Loading page" /></div>}><Outlet /></Suspense>
+        </main>
+      </div>
+    </div>
   );
-};
+}

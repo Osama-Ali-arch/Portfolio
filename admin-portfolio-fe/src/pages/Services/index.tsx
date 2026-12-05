@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import { useState } from "react";
 import {
   Table,
@@ -93,12 +94,12 @@ export const ServicesPage = () => {
       title: "Actions",
       render: (_: unknown, record: Service) => (
         <Space>
-          <Button icon={<EditOutlined />} onClick={() => openEdit(record)} />
+          <Button aria-label="Edit service" icon={<EditOutlined />} onClick={() => openEdit(record)} />
           <Popconfirm
             title="Delete?"
             onConfirm={() => record._id && deleteMutation.mutate(record._id)}
           >
-            <Button danger icon={<DeleteOutlined />} />
+            <Button aria-label="Delete service" danger icon={<DeleteOutlined />} />
           </Popconfirm>
         </Space>
       ),
@@ -107,13 +108,16 @@ export const ServicesPage = () => {
 
   return (
     <div>
-      <div className="admin-page-toolbar">
-        <h2>Services</h2>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          Add Service
-        </Button>
-      </div>
-      <div className="admin-table-scroll">
+      <PageHeader
+        title="Services"
+        subtitle="Manage the services listed on your portfolio."
+        action={
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            Add Service
+          </Button>
+        }
+      />
+      <div className="admin-table-scroll admin-data-panel">
         <Table
           size="small"
           rowKey="_id"

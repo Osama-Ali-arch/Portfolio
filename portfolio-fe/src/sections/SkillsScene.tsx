@@ -1,73 +1,33 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { TextReveal } from "../components/TextReveal";
+import { cvSkills } from "../cv";
 import type { Skill } from "../types";
-import "./SkillsScene.css";
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface SkillsSceneProps {
-  skills: Skill[];
-}
-
-export const SkillsScene = ({ skills }: SkillsSceneProps) => {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const grouped = skills.reduce<Record<string, Skill[]>>((acc, skill) => {
-    (acc[skill.category] ??= []).push(skill);
-    return acc;
-  }, {});
-
-  useEffect(() => {
-    const bars = sectionRef.current?.querySelectorAll(".skill-bar__fill");
-    if (!bars?.length) return;
-
-    bars.forEach((bar) => {
-      const level = bar.getAttribute("data-level");
-      gsap.fromTo(
-        bar,
-        { width: "0%" },
-        {
-          width: `${level}%`,
-          duration: 1.2,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: bar,
-            start: "top 90%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    });
-  }, [skills]);
+export function SkillsScene({ skills }: { skills: Skill[] }) {
+  const categories = new Map<string, Set<string>>(
+    cvSkills.map(({ category, names }) => [category, new Set(names)]),
+  );
+  const names = new Set(cvSkills.flatMap((group) => group.names).map((name) => name.toLowerCase()));
+  for (const skill of skills) {
+    const name = skill.name.trim();
+    if (!name || names.has(name.toLowerCase())) continue;
+    names.add(name.toLowerCase());
+    const category = categories.get(skill.category) ?? new Set<string>();
+    category.add(name);
+    categories.set(skill.category, category);
+  }
 
   return (
-    <section id="skills" ref={sectionRef} className="section skills grid-bg">
+    <section id="skills" className="section skills">
       <div className="container">
-        <TextReveal>
-          <p className="section-label">Expertise</p>
-          <h2 className="section-title skills__title">Skills &amp; Technologies</h2>
-        </TextReveal>
+        <h2 className="section-title">Skills &amp; tools</h2>
         <div className="skills__grid">
-          {Object.entries(grouped).map(([category, items]) => (
-            <div key={category} className="glass-panel skills__group">
-              <h3 className="skills__category">{category}</h3>
-              {items.map((skill) => (
-                <div key={skill._id ?? skill.name} className="skill-bar">
-                  <div className="skill-bar__header">
-                    <span>{skill.name}</span>
-                    <span>{skill.level}%</span>
-                  </div>
-                  <div className="skill-bar__track">
-                    <div className="skill-bar__fill" data-level={skill.level} style={{ width: 0 }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+          {Array.from(categories, ([category, items]) => (
+            <article key={category} className="glass-panel skills__group">
+              <h3>{category}</h3>
+              <ul>{Array.from(items, (name) => <li key={name}>{name}</li>)}</ul>
+            </article>
           ))}
         </div>
       </div>
     </section>
   );
-};
+}

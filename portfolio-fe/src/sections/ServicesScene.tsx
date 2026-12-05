@@ -1,7 +1,6 @@
 import { Layers, Layout, Server, Zap, LifeBuoy, Sparkles } from "lucide-react";
 import { TextReveal } from "../components/TextReveal";
 import type { Service } from "../types";
-import "./ServicesScene.css";
 
 interface ServicesSceneProps {
   services: Service[];

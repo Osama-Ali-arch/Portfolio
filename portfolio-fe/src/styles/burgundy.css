@@ -1,0 +1,73 @@
+/* The original burgundy color palette. */
+:root {
+  --art-hue-shift: 0deg;
+  --burgundy: #583038;
+  --bg-deep: #211319;
+  --bg-panel: #301820;
+  --bg-elevated: #41212c;
+  --bg-glass: #2c1820f0;
+  --text-primary: #fff1f0;
+  --text-muted: #e0c5cb;
+  --accent-gold: #f5b3bf;
+  --accent-orange: #ff9eae;
+  --border-subtle: #bd718259;
+  --studio-halo: #a247623e;
+  --studio-button: #884153;
+  --studio-button-ink: #fff4f2;
+  --glow-cyan: 0 0 20px #a3476359;
+  --gradient-hero: linear-gradient(135deg, #d38497, var(--burgundy));
+}
+
+[data-theme="light"] {
+  --bg-deep: #faf1f0;
+  --bg-panel: #f3e5e7;
+  --bg-elevated: #ead6da;
+  --bg-glass: #faf1f0f0;
+  --text-primary: #391b23;
+  --text-muted: #65404a;
+  --accent-gold: #81344c;
+  --accent-orange: #8d354d;
+  --border-subtle: #8e485753;
+  --studio-halo: #a7476238;
+  --studio-button: var(--burgundy);
+  --studio-button-ink: #fff4f2;
+  --gradient-hero: linear-gradient(135deg, var(--burgundy), #984b62);
+}
+
+/* Admin-selectable palettes derive light and dark surfaces from the same hue. */
+[data-palette="maroon"] { --palette-hue: 353; --art-hue-shift: 17deg; }
+[data-palette="plum"] { --palette-hue: 281; --art-hue-shift: -60deg; }
+[data-palette="slate"] { --palette-hue: 216; --art-hue-shift: -120deg; }
+
+:is([data-palette="maroon"], [data-palette="plum"], [data-palette="slate"]) {
+  --burgundy: hsl(var(--palette-hue) 48% 34%);
+  --bg-deep: hsl(var(--palette-hue) 28% 11%);
+  --bg-panel: hsl(var(--palette-hue) 32% 16%);
+  --bg-elevated: hsl(var(--palette-hue) 32% 23%);
+  --bg-glass: hsl(var(--palette-hue) 27% 13% / .94);
+  --text-primary: hsl(var(--palette-hue) 72% 97%);
+  --text-muted: hsl(var(--palette-hue) 30% 83%);
+  --accent-gold: hsl(var(--palette-hue) 76% 84%);
+  --accent-orange: hsl(var(--palette-hue) 83% 81%);
+  --border-subtle: hsl(var(--palette-hue) 45% 64% / .36);
+  --studio-halo: hsl(var(--palette-hue) 55% 54% / .25);
+  --studio-button: hsl(var(--palette-hue) 46% 39%);
+  --glow-cyan: 0 0 20px var(--studio-halo);
+  --gradient-hero: linear-gradient(135deg, var(--accent-gold), var(--burgundy));
+}
+
+[data-theme="light"]:is([data-palette="maroon"], [data-palette="plum"], [data-palette="slate"]) {
+  --bg-deep: hsl(var(--palette-hue) 42% 96%);
+  --bg-panel: hsl(var(--palette-hue) 36% 92%);
+  --bg-elevated: hsl(var(--palette-hue) 31% 87%);
+  --bg-glass: hsl(var(--palette-hue) 42% 96% / .94);
+  --text-primary: hsl(var(--palette-hue) 36% 18%);
+  --text-muted: hsl(var(--palette-hue) 25% 33%);
+  --accent-gold: hsl(var(--palette-hue) 53% 34%);
+  --accent-orange: hsl(var(--palette-hue) 54% 37%);
+  --border-subtle: hsl(var(--palette-hue) 40% 37% / .32);
+  --studio-halo: hsl(var(--palette-hue) 45% 51% / .23);
+  --studio-button: var(--burgundy);
+  --gradient-hero: linear-gradient(135deg, var(--burgundy), var(--accent-orange));
+}
+

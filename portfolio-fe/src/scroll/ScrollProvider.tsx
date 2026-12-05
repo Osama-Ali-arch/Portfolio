@@ -1,21 +1,12 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useTheme } from "../components/ThemeProvider";
-// import { ScrollActProvider } from "./ScrollActContext";
+import { useTheme } from "../components/themeContext";
+import { ScrollContext } from "./scrollContext";
 // import { updateScrollActStore } from "./scrollActStore";
 
 gsap.registerPlugin(ScrollTrigger);
-
-interface ScrollContextValue {
-  lenis: Lenis | null;
-  scrollTo: (target: string) => void;
-}
-
-const ScrollContext = createContext<ScrollContextValue>({ lenis: null, scrollTo: () => {} });
-
-export const useScroll = () => useContext(ScrollContext);
 
 export const ScrollProvider = ({ children }: { children: ReactNode }) => {
   const lenisRef = useRef<Lenis | null>(null);
@@ -69,7 +60,7 @@ export const ScrollProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <ScrollContext.Provider value={{ lenis: lenisRef.current, scrollTo }}>
+    <ScrollContext.Provider value={{ get lenis() { return lenisRef.current; }, scrollTo }}>
       {/* <ScrollActProvider>{children}</ScrollActProvider> */}
       {children}
     </ScrollContext.Provider>

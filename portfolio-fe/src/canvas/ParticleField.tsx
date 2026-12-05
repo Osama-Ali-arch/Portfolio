@@ -1,4 +1,4 @@
-import { useRef, useMemo } from "react";
+import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -62,9 +62,10 @@ const pickStarColor = (): [number, number, number] => {
 
 export const ParticleField = () => {
   const ref = useRef<THREE.Points>(null);
-  const uniforms = useRef({ uTime: { value: 0 } });
+  const material = useRef<THREE.ShaderMaterial>(null);
+  const [uniforms] = useState(() => ({ uTime: { value: 0 } }));
 
-  const { positions, colors, sizes } = useMemo(() => {
+  const [{ positions, colors, sizes }] = useState(() => {
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const sz = new Float32Array(COUNT);
@@ -89,10 +90,10 @@ export const ParticleField = () => {
     }
 
     return { positions: pos, colors: col, sizes: sz };
-  }, []);
+  });
 
   useFrame((state) => {
-    uniforms.current.uTime.value = state.clock.elapsedTime;
+    if (material.current) material.current.uniforms.uTime.value = state.clock.elapsedTime;
     if (!ref.current) return;
     ref.current.rotation.y = state.clock.elapsedTime * 0.012;
     ref.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.005) * 0.04;
@@ -108,7 +109,8 @@ export const ParticleField = () => {
       <shaderMaterial
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
-        uniforms={uniforms.current}
+        ref={material}
+        uniforms={uniforms}
         transparent
         depthWrite={false}
         blending={THREE.NormalBlending}

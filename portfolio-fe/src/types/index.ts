@@ -1,3 +1,17 @@
+
+export type PortfolioPalette = "burgundy" | "maroon" | "plum" | "slate";
+
+export interface JourneyContent {
+  heading: string;
+  intro: string;
+  chapters: { date: string; title: string; body: string[] }[];
+}
+
+export interface SiteSettings {
+  palette: PortfolioPalette;
+  journey: JourneyContent;
+}
+
 export interface Profile {
   _id?: string;
   name: string;
@@ -25,7 +39,7 @@ export interface Project {
 export interface Skill {
   _id?: string;
   name: string;
-  level: number;
+  level?: number | null;
   category: string;
   icon?: string;
 }
@@ -52,4 +66,5 @@ export interface PortfolioData {
   skills: Skill[];
   services: Service[];
   social: SocialIcon[];
+  settings?: Partial<SiteSettings> | null;
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import { useState } from "react";
 import { Table, Button, Modal, Form, Input, Switch, Tag, Space, Popconfirm, message } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
@@ -69,7 +70,7 @@ export const Projects = () => {
     {
       title: "Thumbnail",
       dataIndex: "thumbnail",
-      render: (url: string) => <img src={resolveUrl(url)} alt="" style={{ width: 60, height: 40, objectFit: "cover", borderRadius: 4 }} />,
+      render: (url: string) => url ? <img src={resolveUrl(url)} alt="" className="admin-project-thumbnail" /> : "—",
     },
     { title: "Title", dataIndex: "title" },
     {
@@ -87,9 +88,9 @@ export const Projects = () => {
       title: "Actions",
       render: (_: unknown, record: Project) => (
         <Space>
-          <Button icon={<EditOutlined />} onClick={() => openEdit(record)} />
+          <Button aria-label="Edit project" icon={<EditOutlined />} onClick={() => openEdit(record)} />
           <Popconfirm title="Delete?" onConfirm={() => record._id && deleteMutation.mutate(record._id)}>
-            <Button danger icon={<DeleteOutlined />} />
+            <Button aria-label="Delete project" danger icon={<DeleteOutlined />} />
           </Popconfirm>
         </Space>
       ),
@@ -98,11 +99,14 @@ export const Projects = () => {
 
   return (
     <div>
-      <div className="admin-page-toolbar">
-        <h2>Projects</h2>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>Add Project</Button>
-      </div>
-      <div className="admin-table-scroll">
+      <PageHeader
+        title="Projects"
+        subtitle="Manage the case studies and featured work on your portfolio."
+        action={
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>Add Project</Button>
+        }
+      />
+      <div className="admin-table-scroll admin-data-panel">
         <Table
           size="small"
           rowKey="_id"
@@ -124,7 +128,7 @@ export const Projects = () => {
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item name="title" label="Title" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="description" label="Description" rules={[{ required: true }]}><TextArea rows={3} /></Form.Item>
-          <Form.Item name="thumbnail" label="Thumbnail" rules={[{ required: true }]}><ImageUpload /></Form.Item>
+          <Form.Item name="thumbnail" label="Thumbnail"><ImageUpload /></Form.Item>
           <Form.Item name="technologies" label="Technologies (comma-separated)"><Input placeholder="React, Node.js" /></Form.Item>
           <Form.Item name="githubUrl" label="GitHub URL"><Input /></Form.Item>
           <Form.Item name="liveUrl" label="Live URL"><Input /></Form.Item>

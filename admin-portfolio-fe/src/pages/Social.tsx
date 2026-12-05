@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/PageHeader";
 import { useState } from "react";
 import { Table, Button, Modal, Form, Input, Space, Popconfirm, message } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
@@ -42,9 +43,9 @@ export const Social = () => {
       title: "Actions",
       render: (_: unknown, record: SocialIcon) => (
         <Space>
-          <Button icon={<EditOutlined />} onClick={() => { setEditing(record); form.setFieldsValue(record); setOpen(true); }} />
+          <Button aria-label="Edit social link" icon={<EditOutlined />} onClick={() => { setEditing(record); form.setFieldsValue(record); setOpen(true); }} />
           <Popconfirm title="Delete?" onConfirm={() => record._id && deleteMutation.mutate(record._id)}>
-            <Button danger icon={<DeleteOutlined />} />
+            <Button aria-label="Delete social link" danger icon={<DeleteOutlined />} />
           </Popconfirm>
         </Space>
       ),
@@ -53,11 +54,14 @@ export const Social = () => {
 
   return (
     <div>
-      <div className="admin-page-toolbar">
-        <h2>Social Links</h2>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}>Add Link</Button>
-      </div>
-      <div className="admin-table-scroll">
+      <PageHeader
+        title="Social Links"
+        subtitle="Manage the external profiles visitors can reach from your portfolio."
+        action={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}>Add Link</Button>
+        }
+      />
+      <div className="admin-table-scroll admin-data-panel">
         <Table
           size="small"
           rowKey="_id"
