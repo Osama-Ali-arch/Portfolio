@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { SceneRoot } from "./SceneRoot";
-import { useTheme } from "../components/ThemeProvider";
+import { useTheme } from "../components/themeContext";
 
 export const WebGLCanvas = () => {
   const { reducedMotion } = useTheme();

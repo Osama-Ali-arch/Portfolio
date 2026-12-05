@@ -1,36 +1,38 @@
-import type { ThemeConfig } from "antd";
+import { theme, type ThemeConfig } from "antd";
 
-export const adminTheme: ThemeConfig = {
-  algorithm: undefined,
-  token: {
-    colorPrimary: "#5eead4",
-    colorBgContainer: "#070b0a",
-    colorBgElevated: "#0e1513",
-    colorBgLayout: "#000000",
-    colorBorder: "rgba(94, 234, 212, 0.12)",
-    colorText: "#eef8f6",
-    colorTextSecondary: "#8aa39e",
-    borderRadius: 12,
-    fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, sans-serif',
-  },
-  components: {
-    Layout: {
-      siderBg: "#050807",
-      headerBg: "#050807",
-      bodyBg: "#000000",
+export type AdminAppearance = "light" | "dark";
+
+export function getAdminTheme(appearance: AdminAppearance): ThemeConfig {
+  const dark = appearance === "dark";
+  const background = dark ? "#261b21" : "#fffdfb";
+  const elevated = dark ? "#33242d" : "#fffdfb";
+  const border = dark ? "#523541" : "#e9dbda";
+
+  return {
+    algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+    token: {
+      colorPrimary: dark ? "#b45571" : "#863651",
+      colorLink: dark ? "#f2a7b9" : "#863651",
+      colorBgContainer: background,
+      colorBgElevated: elevated,
+      colorBgLayout: dark ? "#1b1318" : "#f8f3f1",
+      colorBorder: border,
+      colorBorderSecondary: border,
+      colorText: dark ? "#fbecf0" : "#321e28",
+      colorTextSecondary: dark ? "#cdb6c1" : "#715962",
+      borderRadius: 9,
+      fontFamily: '"Segoe UI", system-ui, sans-serif',
+      fontSize: 14,
+      controlHeight: 38,
     },
-    Menu: {
-      darkItemBg: "#050807",
-      darkItemSelectedBg: "rgba(94, 234, 212, 0.12)",
-      darkItemSelectedColor: "#5eead4",
-      darkItemHoverBg: "rgba(94, 234, 212, 0.06)",
+    components: {
+      Card: { headerFontSize: 16 },
+      Table: {
+        headerBg: dark ? "#30232b" : "#f8f1f0",
+        headerColor: dark ? "#e0cbd3" : "#664953",
+        rowHoverBg: dark ? "#34242c" : "#fbf3f6",
+        borderColor: border,
+      },
     },
-    Card: {
-      colorBgContainer: "#070b0a",
-    },
-    Table: {
-      colorBgContainer: "#070b0a",
-      headerBg: "#0e1513",
-    },
-  },
-};
+  };
+}

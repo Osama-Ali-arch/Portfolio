@@ -61,7 +61,7 @@
   color: var(--text-primary);
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: 999px;
 }
 
 .resume-btn--compact:hover {

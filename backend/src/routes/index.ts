@@ -6,6 +6,8 @@ import skillsRoutes from "./skills.routes.js";
 import servicesRoutes from "./services.routes.js";
 import socialRoutes from "./social.routes.js";
 import uploadRoutes from "./upload.routes.js";
+import siteSettingsRoutes from "./siteSettings.routes.js";
+import searchConsoleRoutes from "./searchConsole.routes.js";
 import analyticsRoutes from "./analytics.routes.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import * as portfolioController from "../controllers/portfolio.controller.js";
@@ -25,5 +27,7 @@ router.use("/services", servicesRoutes);
 router.use("/social", socialRoutes);
 router.use("/upload", uploadRoutes);
 router.use("/analytics", analyticsRoutes);
+router.use("/search-console", searchConsoleRoutes);
+router.use("/site-settings", siteSettingsRoutes);
 
 export default router;

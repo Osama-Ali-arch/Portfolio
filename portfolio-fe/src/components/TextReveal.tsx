@@ -1,8 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import type { ReactNode } from "react";
 
 interface TextRevealProps {
   children: ReactNode;
@@ -10,37 +6,8 @@ interface TextRevealProps {
   delay?: number;
 }
 
-export const TextReveal = ({ children, className = "", delay = 0 }: TextRevealProps) => {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 60 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        delay,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
-  }, [delay]);
-
-  return (
-    <div ref={ref} className={`text-reveal ${className}`.trim()}>
-      {children}
-    </div>
-  );
-};
+export const TextReveal = ({ children, className = "", delay = 0 }: TextRevealProps) => (
+  <div className={`text-reveal ${className}`.trim()} style={{ "--reveal-delay": `${delay * 8}%` } as React.CSSProperties}>
+    {children}
+  </div>
+);

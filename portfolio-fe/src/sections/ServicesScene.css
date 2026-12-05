@@ -21,13 +21,13 @@
 }
 
 .services__item:hover {
-  border-color: rgba(94, 234, 212, 0.35);
+  border-color: var(--accent-gold);
   transform: translateY(-3px);
 }
 
 .services__item--featured {
   background:
-    linear-gradient(145deg, rgba(94, 234, 212, 0.06), rgba(56, 189, 248, 0.04)),
+    radial-gradient(ellipse at top left, var(--studio-halo), transparent 75%),
     var(--bg-panel);
 }
 
@@ -40,12 +40,11 @@
   justify-content: center;
   margin-bottom: 1.1rem;
   color: var(--accent-gold);
-  background: rgba(94, 234, 212, 0.1);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
 }
 
 .services__title {
-  font-family: "Fredoka", sans-serif;
   font-size: 1.35rem;
   margin: 0 0 0.65rem;
   color: var(--text-primary);

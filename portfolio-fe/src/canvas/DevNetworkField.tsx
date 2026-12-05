@@ -2,7 +2,7 @@ import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { scrollActStore } from "../scroll/scrollActStore";
-import { useTheme } from "../components/ThemeProvider";
+import { useTheme } from "../components/themeContext";
 
 const NODE_COUNT = 38;
 const CONNECT_DIST = 4.0;
@@ -103,7 +103,7 @@ export const DevNetworkField = () => {
       col[i * 3] = c.r;
       col[i * 3 + 1] = c.g;
       col[i * 3 + 2] = c.b;
-      sz[i] = 0.22 + Math.random() * 0.18;
+      sz[i] = 0.22 + (node.phase / (Math.PI * 2)) * 0.18;
     });
 
     return { nodes: n, linePositions: lines, nodePositions: pos, nodeColors: col, nodeSizes: sz };

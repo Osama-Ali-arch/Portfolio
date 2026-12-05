@@ -23,7 +23,7 @@ const projectSchema = new Schema<IProject>(
     },
     thumbnail: {
       type: String,
-      required: true,
+      default: "",
     },
     technologies: [
       {

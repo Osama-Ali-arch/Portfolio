@@ -1,2 +1,10 @@
-@import "./styles/theme.css";
-@import "./styles/cinematic.css";
+@import "./components/Navbar.css";
+@import "./components/ResumeButton.css";
+@import "./sections/HeroScene.css";
+@import "./sections/ProjectShowcase.css";
+@import "./sections/ServicesScene.css";
+@import "./sections/SkillsScene.css";
+@import "./sections/ContactScene.css";
+@import "./sections/Footer.css";
+@import "./App.css";
+@import "./styles/burgundy.css";

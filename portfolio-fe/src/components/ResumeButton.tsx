@@ -1,6 +1,5 @@
 import { ExternalLink, Download } from "lucide-react";
 import { resolveUrl } from "../api/client";
-import "./ResumeButton.css";
 
 interface ResumeButtonProps {
   url?: string;
@@ -22,6 +21,7 @@ export const ResumeButton = ({
   if (!url?.trim()) return null;
 
   const resolved = resolveUrl(url);
+  if (!resolved) return null;
   const filename = getFilename(resolved, downloadName);
 
   if (variant === "compact") {

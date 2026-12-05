@@ -2,7 +2,7 @@ import { Document, Model, Schema, model } from "mongoose";
 
 export interface ISkill extends Document {
   name: string;
-  level: number;
+  level?: number | null;
   category: string;
   icon?: string;
 }
@@ -15,7 +15,6 @@ const skillSchema = new Schema<ISkill>(
     },
     level: {
       type: Number,
-      required: true,
       min: 0,
       max: 100,
     },

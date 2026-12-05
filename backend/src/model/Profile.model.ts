@@ -29,7 +29,7 @@ const profileSchema = new Schema<IProfile>(
     },
     profileImage: {
       type: String,
-      required: true,
+      default: "",
     },
     email: {
       type: String,

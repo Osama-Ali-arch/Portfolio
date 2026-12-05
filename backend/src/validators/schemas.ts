@@ -14,7 +14,7 @@ export const profileSchema = z.object({
   name: z.string().min(1),
   designation: z.string().min(1),
   bio: z.string().min(1),
-  profileImage: z.string().min(1),
+  profileImage: z.string().optional(),
   email: z.string().email(),
   phone: z.string().optional(),
   location: z.string().optional(),
@@ -24,7 +24,7 @@ export const profileSchema = z.object({
 export const projectSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
-  thumbnail: z.string().min(1),
+  thumbnail: z.string().optional(),
   technologies: z.array(z.string()).default([]),
   githubUrl: z.string().optional(),
   liveUrl: z.string().optional(),
@@ -34,7 +34,7 @@ export const projectSchema = z.object({
 
 export const skillSchema = z.object({
   name: z.string().min(1),
-  level: z.number().min(0).max(100),
+  level: z.number().min(0).max(100).nullish(),
   category: z.string().min(1),
   icon: z.string().optional(),
 });

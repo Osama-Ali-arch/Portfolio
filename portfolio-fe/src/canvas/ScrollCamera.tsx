@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getCameraPosition } from "../scroll/scrollActs";
 import { scrollActStore } from "../scroll/scrollActStore";
-import { useTheme } from "../components/ThemeProvider";
+import { useTheme } from "../components/themeContext";
 
 export const ScrollCamera = () => {
   const { camera } = useThree();

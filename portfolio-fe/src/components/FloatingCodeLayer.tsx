@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useScrollActState } from "../scroll/ScrollActContext";
+import { useScrollActState } from "../scroll/scrollActState";
 import "./FloatingCodeLayer.css";
 
 const SNIPPETS = [

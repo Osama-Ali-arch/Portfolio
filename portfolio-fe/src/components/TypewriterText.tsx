@@ -16,32 +16,16 @@ export const TypewriterText = ({
 }: TypewriterTextProps) => {
   const [displayed, setDisplayed] = useState("");
   const [ready, setReady] = useState(startDelay === 0);
+  const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplayed(text);
-      setReady(true);
-      return;
-    }
-    if (startDelay === 0) {
-      setReady(true);
-      return;
-    }
-    const t = setTimeout(() => setReady(true), startDelay);
-    return () => clearTimeout(t);
-  }, [text, startDelay]);
+    if (reduced) return;
+    const timer = setTimeout(() => setReady(true), startDelay);
+    return () => clearTimeout(timer);
+  }, [reduced, startDelay]);
 
   useEffect(() => {
-    if (!ready) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplayed(text);
-      return;
-    }
-
-    setDisplayed("");
+    if (!ready || reduced) return;
     let i = 0;
     const timer = setInterval(() => {
       i += 1;
@@ -50,10 +34,12 @@ export const TypewriterText = ({
     }, speed);
 
     return () => clearInterval(timer);
-  }, [text, speed, ready]);
+  }, [text, speed, ready, reduced]);
 
-  return <span className={`typewriter ${className}`}>{displayed}</span>;
+  return <span className={`typewriter ${className}`}>{reduced ? text : displayed}</span>;
 };
+
+const defaultRoles = ["Full Stack Developer"];
 
 interface RoleTypewriterProps {
   roles: string[];
@@ -77,24 +63,17 @@ export const RoleTypewriter = ({
   const [deleting, setDeleting] = useState(false);
   const [ready, setReady] = useState(false);
 
-  const safeRoles = roles.length > 0 ? roles : ["Full Stack Developer"];
+  const safeRoles = roles.length > 0 ? roles : defaultRoles;
+  const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplayed(safeRoles[0] ?? "");
-      setReady(true);
-      return;
-    }
+    if (reduced) return;
     const t = setTimeout(() => setReady(true), startDelay);
     return () => clearTimeout(t);
-  }, [safeRoles, startDelay]);
+  }, [reduced, startDelay]);
 
   useEffect(() => {
-    if (!ready) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (!ready || reduced) return;
 
     let timeout: ReturnType<typeof setTimeout>;
     const current = safeRoles[roleIndex] ?? "";
@@ -112,16 +91,19 @@ export const RoleTypewriter = ({
         setDisplayed(displayed.slice(0, -1));
       }, deleteSpeed);
     } else if (deleting && displayed.length === 0) {
-      setDeleting(false);
-      setRoleIndex((prev) => (prev + 1) % safeRoles.length);
+      timeout = setTimeout(() => {
+        setDeleting(false);
+        setRoleIndex((prev) => (prev + 1) % safeRoles.length);
+      }, 0);
     }
 
     return () => clearTimeout(timeout);
-  }, [displayed, deleting, roleIndex, safeRoles, typeSpeed, deleteSpeed, pauseMs, ready]);
+  }, [displayed, deleting, roleIndex, safeRoles, typeSpeed, deleteSpeed, pauseMs, ready, reduced]);
 
-  return <span className={`typewriter typewriter--role ${className}`}>{displayed}</span>;
+  return <span className={`typewriter typewriter--role ${className}`}>{reduced ? safeRoles[0] : displayed}</span>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- Retain the original utility export for existing imports.
 export const parseDesignations = (designation?: string): string[] => {
   if (!designation?.trim()) return ["Full Stack Developer"];
   const parts = designation.split(/[,|;]/).map((s) => s.trim()).filter(Boolean);

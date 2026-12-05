@@ -7,13 +7,11 @@ interface PageHeaderProps {
 }
 
 export const PageHeader = ({ title, subtitle, action }: PageHeaderProps) => (
-  <div className="admin-page-header">
+  <header className="admin-page-header">
     <div>
-      <h1 className="admin-heading" style={{ fontSize: "1.75rem", marginBottom: 4 }}>
-        {title}
-      </h1>
-      {subtitle && <p style={{ color: "#8aa39e", margin: 0 }}>{subtitle}</p>}
+      <h1 className="admin-heading">{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
     </div>
-    {action ? <div className="admin-page-header__action">{action}</div> : null}
-  </div>
+    {action && <div className="admin-page-header__action">{action}</div>}
+  </header>
 );

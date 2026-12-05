@@ -1,5 +1,10 @@
 import { api } from "./client";
-import type { Profile, Project, Skill, Service, SocialIcon } from "../types";
+import type { Profile, Project, Skill, Service, SocialIcon, SiteSettings } from "../types";
+
+export const siteSettingsApi = {
+  get: () => api.get<{ data: SiteSettings }>("/site-settings"),
+  update: (data: Partial<SiteSettings>) => api.patch<{ data: SiteSettings }>("/site-settings", data),
+};
 
 export const authApi = {
   login: (username: string, password: string) =>

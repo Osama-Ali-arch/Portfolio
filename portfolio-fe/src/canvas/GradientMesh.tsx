@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -28,10 +28,11 @@ const fragmentShader = `
 
 export const GradientMesh = () => {
   const ref = useRef<THREE.Mesh>(null);
-  const uniforms = useRef({ uTime: { value: 0 } });
+  const material = useRef<THREE.ShaderMaterial>(null);
+  const [uniforms] = useState(() => ({ uTime: { value: 0 } }));
 
   useFrame((state) => {
-    uniforms.current.uTime.value = state.clock.elapsedTime;
+    if (material.current) material.current.uniforms.uTime.value = state.clock.elapsedTime;
   });
 
   return (
@@ -40,7 +41,8 @@ export const GradientMesh = () => {
       <shaderMaterial
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
-        uniforms={uniforms.current}
+        ref={material}
+        uniforms={uniforms}
         transparent
         depthWrite={false}
       />

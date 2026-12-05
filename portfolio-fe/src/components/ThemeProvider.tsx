@@ -1,44 +1,51 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { ThemeContext, type Theme } from "./themeContext";
 
-type Theme = "dark" | "light";
+const themeChange = "portfolio-themechange";
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: () => void;
-  reducedMotion: boolean;
+function getTheme(): Theme {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+function subscribeTheme(update: () => void) {
+  window.addEventListener(themeChange, update);
+  return () => window.removeEventListener(themeChange, update);
+}
+
+function subscribeMotion(update: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
+function toggleTheme() {
+  const theme = getTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // Keep the selected theme for this visit.
+  }
+  window.dispatchEvent(new Event(themeChange));
+}
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored) return stored;
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  });
-
-  const [reducedMotion] = useState(() =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const theme = useSyncExternalStore<Theme>(subscribeTheme, getTheme, () => "dark");
+  const reducedMotion = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false,
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#f8f8f8");
+    const background = getComputedStyle(document.documentElement).getPropertyValue("--bg-deep").trim();
+    if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
   }, [theme]);
-
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, reducedMotion }}>
       {children}
     </ThemeContext.Provider>
   );
-};
-
-export const useTheme = (): ThemeContextValue => {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within ThemeProvider");
-  return ctx;
 };
