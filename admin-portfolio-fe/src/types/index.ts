@@ -10,6 +10,9 @@ export interface JourneyContent {
 export interface SiteSettings {
   palette: PortfolioPalette;
   journey: JourneyContent;
+  darkLogo?: string;
+  lightLogo?: string;
+  heroArtwork?: string;
 }
 
 export interface Profile {
@@ -18,6 +21,8 @@ export interface Profile {
   designation: string;
   bio: string;
   profileImage: string;
+  heroPortrait?: string;
+  aboutPortrait?: string;
   email: string;
   phone?: string;
   location?: string;

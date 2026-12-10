@@ -11,8 +11,9 @@
 .navbar__inner { justify-content: space-between; min-height: 2.5rem; }
 .navbar__links { gap: clamp(1.25rem, 3vw, 3rem); }
 .navbar__logo, .navbar__link { color: var(--text-primary); text-decoration: none; }
-.navbar__logo { font-size: 1.1rem; font-weight: 750; letter-spacing: -0.04em; }
-.navbar__logo span { color: var(--accent-orange); }
+.navbar__logo { display: block; flex: none; width: 2.75rem; }
+.navbar__logo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.navbar__actions { flex-shrink: 0; }
 .navbar__link { color: var(--text-muted); font-size: 0.95rem; }
 .navbar__link:hover { color: var(--accent-gold); }
 .navbar__theme-btn, .navbar__menu-btn {

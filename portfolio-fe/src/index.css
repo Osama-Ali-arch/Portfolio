@@ -1,6 +1,8 @@
 @import "./components/Navbar.css";
+@import "./components/SiteIntro.css";
 @import "./components/ResumeButton.css";
 @import "./sections/HeroScene.css";
+@import "/src/sections/AboutPortraits.css";
 @import "./sections/ProjectShowcase.css";
 @import "./sections/ServicesScene.css";
 @import "./sections/SkillsScene.css";

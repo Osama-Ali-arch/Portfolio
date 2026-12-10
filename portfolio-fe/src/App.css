@@ -46,7 +46,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: 4.5rem; background: var(--bg-deep); }
+html { scroll-padding-top: 4.5rem; scrollbar-width: none; background: var(--bg-deep); }
+html::-webkit-scrollbar { display: none; }
 body {
   margin: 0;
   min-width: 0;
@@ -98,7 +99,6 @@ main { display: block; }
 .about__summary > * + * { margin-top: 1rem; }
 .about__summary a { display: inline-block; font-size: 1rem; }
 .footer a { color: inherit; text-underline-offset: 0.24em; }
-.navbar__logo { font-family: var(--display-font); letter-spacing: -0.015em; }
 .journey { padding-top: 4rem; }
 .journey__hero { background: radial-gradient(ellipse at 78% 20%, var(--studio-halo), transparent 65%); }
 .journey__hero h1 { font-size: clamp(4.3rem, 12vw, 10rem); max-width: 10ch; margin: 0 0 1.4rem; line-height: 0.87; }

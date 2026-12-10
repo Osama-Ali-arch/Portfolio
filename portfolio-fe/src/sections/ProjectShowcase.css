@@ -1,19 +1,41 @@
-.project-showcase { background: var(--bg-panel); }
+.project-showcase {
+  background: radial-gradient(ellipse 60% 28% at 100% 15%, var(--studio-halo), transparent 95%), var(--bg-panel);
+}
+.work-list { min-width: 0; display: grid; gap: clamp(1rem, 3vw, 2rem); }
+.work-story__progress { display: none; }
+
 .case {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   align-items: center;
-  gap: clamp(1.5rem, 5vw, 5rem);
-  padding: clamp(1.5rem, 4vw, 3.5rem) 0;
-  border-top: 1px solid var(--border-subtle);
+  gap: clamp(1.1rem, 2.6vw, 2.7rem);
+  padding: clamp(1rem, 2vw, 2rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.2rem;
+  background: var(--bg-deep);
+  scroll-margin-top: 1rem;
 }
 .case__stage {
-  perspective: 950px;
-  padding: clamp(0.75rem, 3vw, 2.5rem);
+  padding: clamp(.95rem, 3vw, 2.2rem);
   border: 1px solid var(--border-subtle);
   border-radius: 1.2rem;
   background: radial-gradient(ellipse at 45% 28%, var(--studio-halo), transparent 76%), var(--bg-elevated);
 }
+.case__preview {
+  position: relative;
+  isolation: isolate;
+}
+.case__preview::before, .case__preview::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7% 1%;
+  border: 1px solid var(--border-subtle);
+  border-radius: .65rem;
+  background: var(--bg-panel);
+}
+.case__preview::before { transform: translate(-7%, -11%) rotate(-6deg); }
+.case__preview::after { transform: translate(7%, 11%) rotate(6deg); }
 .case__image {
   aspect-ratio: 1.58;
   border-radius: 0.65rem;
@@ -21,14 +43,14 @@
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 45%, var(--studio-halo), transparent 73%), var(--bg-deep);
   box-shadow: 0 1.2rem 2rem #08061136;
-  transform: rotateX(var(--pitch, 3deg)) rotateY(var(--yaw, -5deg));
-  transition: transform 0.25s ease-out;
 }
 .case__image:not(:has(img:not([hidden]))) { background: repeating-radial-gradient(ellipse at 50% 52%, transparent 0 15px, var(--border-subtle) 16px, transparent 17px 24px), radial-gradient(ellipse at 64% 32%, var(--studio-halo), transparent 70%), var(--bg-deep); }
 .case__image img { width: 100%; height: 100%; object-fit: contain; }
 .case__image img[hidden] { display: none; }
 .case__copy h3 { font-size: clamp(1.9rem, 4vw, 3.5rem); line-height: 1; margin-bottom: 1rem; }
 .case__copy p { max-width: 48ch; color: var(--text-muted); }
+.case__contribution { margin-top: .7rem; font-size: .9rem; }
+.case__contribution a { color: var(--accent-gold); font-weight: 650; text-underline-offset: .24em; }
 .case__tags, .case__links, .case__gallery { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
 .case__tags { margin: 1rem 0; padding: 0; list-style: none; }
 .case__tags li { padding: 0.25rem 0.65rem; border: 1px solid var(--border-subtle); border-radius: 999px; font-size: 0.85rem; }
@@ -36,7 +58,108 @@
 .case__links a { color: var(--accent-gold); text-underline-offset: 0.28em; }
 .case__gallery { margin-top: 0.65rem; color: var(--text-muted); font-size: 0.9rem; }
 .case__gallery button { background: transparent; border: 1px solid var(--border-subtle); border-radius: 999px; padding: 0.45rem 0.75rem; color: var(--text-primary); cursor: pointer; font: inherit; }
-@media (max-width: 760px) { .case { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce), (hover: none) {
-  .case__image { transform: none; transition: none; }
+.work-story[data-pinned] {
+  --work-scroll-step: clamp(18rem, 66svh, 40rem);
+}
+
+.work-story[data-pinned]::after {
+  content: "";
+  display: block;
+  height: calc(var(--work-steps) * var(--work-scroll-step));
+}
+
+.work-story[data-pinned] .work-story__panel {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.work-story[data-pinned] .section-title {
+  font-size: clamp(2.75rem, 5.6vw, 5.4rem);
+  margin-bottom: clamp(1rem, 2.6vh, 2rem);
+}
+
+.work-story[data-pinned] .work-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+.work-story[data-pinned] .case {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+  transition: visibility .36s;
+}
+
+.work-story[data-pinned] .case[data-chapter="current"] {
+  z-index: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
+.work-story[data-pinned] .case__copy,
+.work-story[data-pinned] .case__media {
+  opacity: 0;
+  transform: translateY(var(--chapter-shift, 1.1rem));
+  transition: opacity .34s ease, transform .48s cubic-bezier(.22, 1, .36, 1);
+}
+
+.work-story[data-pinned] .case__media {
+  width: min(100%, clamp(20rem, 67svh, 41rem));
+  justify-self: end;
+  transform: translateY(var(--chapter-shift, 1.1rem)) scale(.97);
+}
+
+.work-story[data-pinned] [data-chapter="past"] { --chapter-shift: -1.1rem; }
+
+.work-story[data-pinned] [data-chapter="current"] :is(.case__copy, .case__media) {
+  opacity: 1;
+  transform: none;
+}
+
+.work-story[data-pinned] .work-story__progress {
+  display: block;
+  position: absolute;
+  top: 55%;
+  inset-inline-end: -.9rem;
+  width: .2rem;
+  height: min(25%, 7rem);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+.work-story__progress::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-gold);
+  transform: scaleY(var(--work-progress, 0));
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work-story:not([data-pinned]) .case__media {
+      animation: work-preview-enter 1ms ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+
+    @keyframes work-preview-enter {
+      from { transform: translateY(1.2rem) scale(.97); opacity: .65; }
+      to { transform: none; opacity: 1; }
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .case { grid-template-columns: minmax(0, 1fr); }
+  .work-story[data-pinned] .case { align-content: center; gap: .85rem; }
+  .work-story[data-pinned] .case__copy h3 { margin-bottom: .5rem; }
+  .work-story[data-pinned] .case__tags { margin-block: .65rem; }
+  .work-story[data-pinned] .case__stage { padding: .8rem; }
+  .work-story[data-pinned] .work-story__progress { inset-inline-end: -.68rem; }
 }

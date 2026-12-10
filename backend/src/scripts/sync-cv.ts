@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { connectDB } from "../config/db.js";
-import { cvProfile, cvProjects, cvSkills } from "../content/cv.js";
+import { cvProfile, cvProjects } from "../content/cv.js";
+import { initializeCvSkills } from "../content/initializeCvSkills.js";
 import { Profile } from "../model/Profile.model.js";
 import { Project } from "../model/Projects.model.js";
-import { Skill } from "../model/Skills.model.js";
 import { SocialIcon } from "../model/SocialIcons.model.js";
 
 const templateProjects = ["Neon Portfolio", "E-Commerce Platform", "Task Manager App"];
@@ -48,13 +48,7 @@ async function syncCv() {
       }
     }
 
-    for (const { category, names } of cvSkills) {
-      for (const name of names) {
-        await Skill.updateOne({ name }, { $setOnInsert: { name, category } }, {
-          collation: { locale: "en", strength: 2 }, upsert: true, runValidators: true,
-        });
-      }
-    }
+    await initializeCvSkills();
 
     for (const [platform, url, templateUrl, icon] of [
       ["GitHub", "https://github.com/Osama-Ali-arch", "https://github.com", "github"],
@@ -70,7 +64,7 @@ async function syncCv() {
     }
     await SocialIcon.deleteOne({ platform: "Twitter", url: "https://twitter.com", icon: "twitter" });
 
-    console.log(`CV synced: profile, ${cvProjects.length} projects, ${cvSkills.reduce((count, group) => count + group.names.length, 0)} CV skills, and contact links.`);
+    console.log(`CV synced: profile, ${cvProjects.length} projects, and contact links. Skills are initialized once and managed in Admin.`);
   } finally {
     await mongoose.disconnect();
   }

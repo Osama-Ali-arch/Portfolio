@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdditiveBlending, NormalBlending, Vector3, type BufferAttribute, type Group, type Points, type ShaderMaterial } from "three";
+import { AdditiveBlending, NormalBlending, Vector3, type BufferAttribute, type Points, type ShaderMaterial } from "three";
 import { createNeuralModel } from "./neuralModel";
 import { useTheme } from "../components/themeContext";
 import { createSignalGeometry, createSignals, traceSignals } from "./neuralSignals";
@@ -129,7 +129,6 @@ interface SceneProps {
 }
 
 function Network({ active, playing, onReady, onLost, light }: SceneProps & { light: boolean }) {
-  const group = useRef<Group>(null);
   const connections = useRef<ShaderMaterial>(null);
   const nodes = useRef<ShaderMaterial>(null);
   const signalMaterial = useRef<ShaderMaterial>(null);
@@ -164,15 +163,15 @@ function Network({ active, playing, onReady, onLost, light }: SceneProps & { lig
   }, [renderer, invalidate, onLost]);
 
   useEffect(() => {
-    const hero = renderer.domElement.closest<HTMLElement>(".hero");
-    if (!hero || !active) return;
+    const story = renderer.domElement.closest<HTMLElement>(".portfolio-story");
+    if (!story || !active) return;
     const update = () => {
-      scrollProgress.current = Number(hero.style.getPropertyValue("--entrance-progress"));
+      scrollProgress.current = Number(story.style.getPropertyValue("--story-progress"));
       invalidate();
     };
     update();
-    hero.addEventListener("portfolio:entrance", update);
-    return () => hero.removeEventListener("portfolio:entrance", update);
+    story.addEventListener("portfolio:story", update);
+    return () => story.removeEventListener("portfolio:story", update);
   }, [active, renderer, invalidate]);
 
   useEffect(() => {
@@ -185,15 +184,14 @@ function Network({ active, playing, onReady, onLost, light }: SceneProps & { lig
   }, [light, playing, invalidate]);
 
   useFrame((_, delta) => {
-    if (!group.current || !active || renderer.getContext().isContextLost()) return;
+    if (!active || renderer.getContext().isContextLost()) return;
     if (firstFrame.current) {
       firstFrame.current = false;
       onReady();
     }
 
     const progress = scrollProgress.current;
-    group.current.rotation.set(-0.06 + progress * 0.09, -0.19 + progress * 0.42, -0.05 + progress * 0.08);
-    const energy = Math.min(1, progress * 18);
+    const energy = Math.min(1, progress * 5);
     const lightMode = light ? 1 : 0;
     if (connections.current) {
       connections.current.uniforms.energy.value = energy;
@@ -224,7 +222,7 @@ function Network({ active, playing, onReady, onLost, light }: SceneProps & { lig
   });
 
   return (
-    <group ref={group} rotation={[-0.06, -0.19, -0.05]}>
+    <group rotation={[-0.06, -0.19, -0.05]}>
       <lineSegments geometry={model.links}>
         <shaderMaterial ref={connections} uniforms={lineUniforms} vertexShader={lineVertex} fragmentShader={lineFragment} transparent blending={light ? NormalBlending : AdditiveBlending} depthWrite={false} toneMapped={false} />
       </lineSegments>

@@ -10,11 +10,15 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+export const uploadedImageSchema = z.string().trim().regex(/^(?:$|\/uploads\/[\w.-]+$)/);
+
 export const profileSchema = z.object({
   name: z.string().min(1),
   designation: z.string().min(1),
   bio: z.string().min(1),
   profileImage: z.string().optional(),
+  heroPortrait: uploadedImageSchema.optional(),
+  aboutPortrait: uploadedImageSchema.optional(),
   email: z.string().email(),
   phone: z.string().optional(),
   location: z.string().optional(),

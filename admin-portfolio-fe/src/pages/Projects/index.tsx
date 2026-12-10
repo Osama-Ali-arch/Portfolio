@@ -1,6 +1,6 @@
 import { PageHeader } from "../../components/PageHeader";
 import { useState } from "react";
-import { Table, Button, Modal, Form, Input, Switch, Tag, Space, Popconfirm, message } from "antd";
+import { Table, Button, Card, Modal, Form, Input, Switch, Tag, Space, Popconfirm, message } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../api/endpoints";
@@ -9,12 +9,15 @@ import { resolveUrl } from "../../api/client";
 import type { Project } from "../../types";
 
 const { TextArea } = Input;
+type ProjectFields = Omit<Project, "technologies"> & { technologies: string };
 
 export const Projects = () => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
-  const [form] = Form.useForm();
+  const [pendingUploads, setPendingUploads] = useState(0);
+  const [form] = Form.useForm<ProjectFields>();
   const queryClient = useQueryClient();
+  const trackUpload = (uploading: boolean) => setPendingUploads((count) => count + (uploading ? 1 : -1));
 
   const { data, isLoading } = useQuery({
     queryKey: ["projects"],
@@ -38,26 +41,33 @@ export const Projects = () => {
     onSuccess: () => { message.success("Deleted"); queryClient.invalidateQueries({ queryKey: ["projects"] }); },
   });
 
+  const saving = createMutation.isPending || updateMutation.isPending;
+  const uploading = pendingUploads > 0;
+
   const openCreate = () => {
     setEditing(null);
     form.resetFields();
-    form.setFieldsValue({ featured: false, technologies: [], images: [] });
+    form.setFieldsValue({ featured: false, technologies: "", images: [] });
     setOpen(true);
   };
 
   const openEdit = (record: Project) => {
     setEditing(record);
-    form.setFieldsValue({ ...record, technologies: record.technologies.join(", ") });
+    form.resetFields();
+    form.setFieldsValue({ ...record, technologies: record.technologies.join(", "), images: record.images ?? [] });
     setOpen(true);
   };
 
-  const onFinish = (values: Record<string, unknown>) => {
+  const onFinish = (values: ProjectFields) => {
+    if (uploading) return;
+
     const payload: Project = {
       ...values,
-      technologies: String(values.technologies || "").split(",").map((t: string) => t.trim()).filter(Boolean),
-      images: values.images ? String(values.images).split(",").map((t: string) => t.trim()).filter(Boolean) : [],
+      thumbnail: values.thumbnail?.trim() ?? "",
+      technologies: (values.technologies ?? "").split(",").map((technology) => technology.trim()).filter(Boolean),
+      images: (values.images ?? []).map((image) => image?.trim()).filter(Boolean),
       featured: Boolean(values.featured),
-    } as Project;
+    };
 
     if (editing?._id) {
       updateMutation.mutate({ id: editing._id, values: payload });
@@ -120,23 +130,45 @@ export const Projects = () => {
       <Modal
         title={editing ? "Edit Project" : "New Project"}
         open={open}
-        onCancel={() => setOpen(false)}
+        onCancel={() => {
+          if (!uploading && !saving) setOpen(false);
+        }}
+        closable={!uploading && !saving}
         footer={null}
         width={600}
         destroyOnHidden
       >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
+        <Form form={form} layout="vertical" onFinish={onFinish} disabled={saving}>
           <Form.Item name="title" label="Title" rules={[{ required: true }]}><Input /></Form.Item>
           <Form.Item name="description" label="Description" rules={[{ required: true }]}><TextArea rows={3} /></Form.Item>
-          <Form.Item name="thumbnail" label="Thumbnail"><ImageUpload /></Form.Item>
+          <Form.Item name="thumbnail" label="Thumbnail"><ImageUpload editableUrl onUploadingChange={trackUpload} /></Form.Item>
           <Form.Item name="technologies" label="Technologies (comma-separated)"><Input placeholder="React, Node.js" /></Form.Item>
           <Form.Item name="githubUrl" label="GitHub URL"><Input /></Form.Item>
           <Form.Item name="liveUrl" label="Live URL"><Input /></Form.Item>
           <Form.Item name="featured" label="Featured" valuePropName="checked"><Switch /></Form.Item>
-          <Form.Item name="images" label="Extra Images (comma-separated URLs)"><Input /></Form.Item>
-          <Button type="primary" htmlType="submit" loading={createMutation.isPending || updateMutation.isPending}>
-            {editing ? "Update" : "Create"}
-          </Button>
+          <Form.List name="images">
+            {(fields, { add, remove, move }) => (
+              <Space orientation="vertical" size="middle">
+                {fields.map((field, index) => (
+                  <Card key={field.key} size="small" title={`Gallery image ${index + 1}`} extra={
+                    <Space size={2}>
+                      <Button type="text" disabled={uploading || saving || index === 0} onClick={() => move(index, index - 1)}>Move up</Button>
+                      <Button type="text" disabled={uploading || saving || index === fields.length - 1} onClick={() => move(index, index + 1)}>Move down</Button>
+                      <Button type="text" danger disabled={uploading || saving} onClick={() => remove(index)}>Remove</Button>
+                    </Space>
+                  }>
+                    <Form.Item name={field.name} style={{ marginBottom: 0 }}>
+                      <ImageUpload editableUrl onUploadingChange={trackUpload} />
+                    </Form.Item>
+                  </Card>
+                ))}
+                <Button icon={<PlusOutlined />} onClick={() => add("")}>Add gallery image</Button>
+              </Space>
+            )}
+          </Form.List>
+          <div className="admin-form-footer">
+            <Button type="primary" htmlType="submit" disabled={uploading} loading={saving}>{editing ? "Update" : "Create"}</Button>
+          </div>
         </Form>
       </Modal>
     </div>
