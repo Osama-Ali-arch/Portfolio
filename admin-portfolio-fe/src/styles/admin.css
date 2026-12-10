@@ -11,6 +11,7 @@
   --admin-chart: #ab5874;
   --admin-chart-alt: #d29ba9;
   --admin-shadow: 0 12px 33px #38202e09;
+  --admin-scroll-thumb: #9e6177;
   --sidebar-bg: #2a1720;
   --sidebar-border: #533241;
   --sidebar-text: #f9eaf0;
@@ -29,8 +30,30 @@
   --admin-chart: #cf8198;
   --admin-chart-alt: #b1637b;
   --admin-shadow: 0 12px 33px #0b050932;
+  --admin-scroll-thumb: #bf8198;
   --sidebar-bg: #261620;
 }
+
+:root, .admin-sidebar, .admin-mobile-drawer .ant-drawer-body {
+  scrollbar-width: none;
+}
+
+:root::-webkit-scrollbar, .admin-sidebar::-webkit-scrollbar, .admin-mobile-drawer .ant-drawer-body::-webkit-scrollbar {
+  display: none;
+}
+
+:where(.ant-modal-body, .admin-table-scroll, .admin-table-scroll .ant-table-body, .admin-table-scroll .ant-table-content) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-scroll-thumb) transparent;
+}
+
+@media (forced-colors: active) {
+  :where(.ant-modal-body, .admin-table-scroll, .admin-table-scroll .ant-table-body, .admin-table-scroll .ant-table-content) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
 body { background: var(--admin-bg); color: var(--admin-text); font: 0.9375rem/1.55 "Segoe UI", system-ui, sans-serif; }
 a { color: var(--admin-accent); }
 :focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 3px; }

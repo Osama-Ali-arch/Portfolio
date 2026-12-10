@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Alert, Button, Card, Form, Input, Radio, Space, Spin, Tabs } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { siteSettingsApi } from "../api/endpoints";
 import { PageHeader } from "../components/PageHeader";
+import { ImageUpload } from "../components/ImageUpload";
+import { publicSiteUrl } from "../site";
 import type { JourneyContent, PortfolioPalette, SiteSettings as SiteSettingsData } from "../types";
 
 const palettes = [
@@ -11,6 +14,38 @@ const palettes = [
   { value: "plum", label: "Plum", colors: ["#5a326d", "#e5bbfa"] },
   { value: "slate", label: "Midnight blue", colors: ["#324d77", "#bad6fb"] },
 ] as const;
+
+const imageFields = [
+  { name: "darkLogo", label: "Navbar logo (dark theme)", path: "/favicon.svg?v=12" },
+  { name: "lightLogo", label: "Navbar logo (light theme)", path: "/favicon-light.svg?v=12" },
+  { name: "heroArtwork", label: "Hero artwork poster", path: "/neural.webp", help: "Shown while the 3D artwork loads and when reduced motion is enabled." },
+] as const;
+
+type ImageFields = Pick<SiteSettingsData, (typeof imageFields)[number]["name"]>;
+
+function ImagesEditor({ settings, onSave, saving }: {
+  settings: SiteSettingsData;
+  onSave: (updates: ImageFields) => void;
+  saving: boolean;
+}) {
+  const [pendingUploads, setPendingUploads] = useState(0);
+  const trackUpload = (uploading: boolean) => setPendingUploads((count) => count + (uploading ? 1 : -1));
+
+  return (
+    <Form<ImageFields> className="admin-form-grid" layout="vertical" initialValues={settings} disabled={saving} onFinish={(values) => {
+      if (!pendingUploads) onSave(values);
+    }}>
+      {imageFields.map((field) => (
+        <Form.Item key={field.name} name={field.name} label={field.label} extra={"help" in field ? field.help : undefined}>
+          <ImageUpload defaultSrc={new URL(field.path, publicSiteUrl).href} onUploadingChange={trackUpload} />
+        </Form.Item>
+      ))}
+      <div className="admin-form-wide admin-form-footer">
+        <Button type="primary" htmlType="submit" disabled={pendingUploads > 0} loading={saving}>Save images</Button>
+      </div>
+    </Form>
+  );
+}
 
 type JourneyFields = Omit<JourneyContent, "chapters"> & {
   chapters: { date: string; title: string; paragraphs: string }[];
@@ -91,7 +126,7 @@ export function SiteSettings() {
 
   return (
     <>
-      <PageHeader title="Site settings" subtitle="Edit the public portfolio’s color palette and Journey page." />
+      <PageHeader title="Site settings" subtitle="Edit the public portfolio’s color palette, site images, and Journey page." />
       {settings.isPending && <Spin aria-label="Loading site settings" />}
       {settings.isError && <Alert type="error" showIcon title="Site settings couldn’t load." action={<Button onClick={() => settings.refetch()}>Retry</Button>} />}
       {settings.data && (
@@ -114,6 +149,7 @@ export function SiteSettings() {
                 <Button type="primary" htmlType="submit" loading={update.isPending}>Save appearance</Button>
               </Form>
             ) },
+            { key: "images", label: "Images", children: <ImagesEditor settings={settings.data} onSave={update.mutate} saving={update.isPending} /> },
             { key: "journey", label: "Journey", children: <JourneyEditor journey={settings.data.journey} onSave={update.mutate} saving={update.isPending} /> },
           ]} />
         </Card>

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Moon, Sun, Menu, X } from "lucide-react";
 import { useTheme } from "./themeContext";
 import { ResumeButton } from "./ResumeButton";
+import { resolveUrl } from "../api/client";
+import type { SiteImages } from "../types";
 
 const links = [
   { label: "About", href: "#about" },
@@ -11,9 +13,11 @@ const links = [
   { label: "Contact", href: "#contact" },
 ];
 
-export const Navbar = ({ resumeUrl, journey = false }: { resumeUrl?: string; journey?: boolean }) => {
+export const Navbar = ({ resumeUrl, journey = false, images }: { resumeUrl?: string; journey?: boolean; images?: SiteImages | null }) => {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const defaultLogo = theme === "dark" ? "/favicon.svg?v=12" : "/favicon-light.svg?v=12";
+  const logo = resolveUrl((theme === "dark" ? images?.darkLogo : images?.lightLogo) ?? "") || defaultLogo;
 
   return (
     <nav className="navbar" aria-label="Main" onKeyDown={(event) => {
@@ -23,7 +27,11 @@ export const Navbar = ({ resumeUrl, journey = false }: { resumeUrl?: string; jou
       }
     }}>
       <div className="navbar__inner container">
-        <a className="navbar__logo" href="/" onClick={() => setMenuOpen(false)}>Osama Ali<span>.</span></a>
+        <a className="navbar__logo" href="/" aria-label="Osama Ali home" onClick={() => setMenuOpen(false)}>
+          <img key={theme} src={logo} width={44} height={44} alt="" onError={({ currentTarget }) => {
+            if (currentTarget.getAttribute("src") !== defaultLogo) currentTarget.src = defaultLogo;
+          }} />
+        </a>
         <div id="main-nav-links" className={menuOpen ? "navbar__links navbar__links--open" : "navbar__links"}>
           {links.map(({ label, href }) => <a key={href} className="navbar__link" href={journey && href.startsWith("#") ? "/" + href : href} aria-current={journey && href === "/journey" ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
         </div>

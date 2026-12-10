@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import { useTheme } from "./themeContext";
 
 const NeuralScene = lazy(() => import("../canvas/NeuralScene"));
+const defaultPoster = "/neural.webp";
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -15,7 +16,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-export function NeuralArtwork({ className = "", playing }: { className?: string; playing: boolean }) {
+export function NeuralArtwork({ className = "", playing, poster }: { className?: string; playing: boolean; poster?: string }) {
   const { reducedMotion } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -36,7 +37,9 @@ export function NeuralArtwork({ className = "", playing }: { className?: string;
 
   return (
     <div ref={ref} className={`neural-art ${className}`} aria-hidden="true">
-      <img className={`neural-art__poster ${rendered && !reducedMotion ? "neural-art__poster--hidden" : ""}`} src="/neural.webp" alt="" width="780" height="780" fetchPriority="high" />
+      <img className={`neural-art__poster ${rendered && !reducedMotion ? "neural-art__poster--hidden" : ""}`} src={poster || defaultPoster} alt="" width="780" height="780" fetchPriority="high" onError={({ currentTarget }) => {
+        if (currentTarget.getAttribute("src") !== defaultPoster) currentTarget.src = defaultPoster;
+      }} />
       {ready && !reducedMotion && (
         <SceneBoundary>
           <Suspense fallback={null}>

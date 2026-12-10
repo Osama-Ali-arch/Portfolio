@@ -7,7 +7,13 @@ export interface JourneyContent {
   chapters: { date: string; title: string; body: string[] }[];
 }
 
-export interface SiteSettings {
+export interface SiteImages {
+  darkLogo?: string;
+  lightLogo?: string;
+  heroArtwork?: string;
+}
+
+export interface SiteSettings extends SiteImages {
   palette: PortfolioPalette;
   journey: JourneyContent;
 }
@@ -18,6 +24,8 @@ export interface Profile {
   designation: string;
   bio: string;
   profileImage: string;
+  heroPortrait?: string;
+  aboutPortrait?: string;
   email: string;
   phone?: string;
   location?: string;
@@ -25,6 +33,7 @@ export interface Profile {
 }
 
 export interface Project {
+  company?: { name: string; url: string };
   _id?: string;
   title: string;
   description: string;

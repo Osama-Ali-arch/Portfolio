@@ -7,7 +7,8 @@
     <meta name="author" content="Osama Ali" />
     <meta name="theme-color" content="#191017" />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-512.png?v=12" sizes="512x512" type="image/png" />
+    <link rel="icon" href="/favicon.svg?v=12" sizes="any" type="image/svg+xml" data-portfolio-icon data-dark="/favicon.svg?v=12" data-light="/favicon-light.svg?v=12" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
@@ -15,14 +16,79 @@
         if (localStorage.getItem("theme") === "light") {
           document.documentElement.dataset.theme = "light";
           document.querySelector('meta[name="theme-color"]').content = "#faf0f4";
+          const favicon = document.querySelector("link[data-portfolio-icon]");
+          favicon.href = favicon.dataset.light;
         }
       } catch {}
+    </script>
+    <script>
+      (() => {
+        if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        try {
+          if (sessionStorage.getItem("portfolio-intro")) return;
+        } catch {}
+        document.documentElement.dataset.siteIntro = "loading";
+      })();
     </script>
     <link rel="stylesheet" href="/src/index.css" />
     <!--portfolio-head-->
   </head>
   <body>
+    <div class="site-intro" id="portfolio-intro" role="region" aria-label="Portfolio introduction">
+      <div class="site-intro__center" aria-hidden="true">
+        <p class="site-intro__name">OSAMA ALI</p>
+        <div class="site-intro__line"></div>
+      </div>
+      <button class="site-intro__skip" type="button">Skip intro</button>
+    </div>
     <div id="root"><!--portfolio-content--></div>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        if (!root.dataset.siteIntro) return;
+
+        const skip = document.querySelector(".site-intro__skip");
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const auto = setTimeout(reveal, 2420);
+        let leavingTimer;
+
+        function finish() {
+          clearTimeout(auto);
+          clearTimeout(leavingTimer);
+          delete root.dataset.siteIntro;
+          document.removeEventListener("keydown", onKeyDown);
+          window.removeEventListener("pageshow", onPageShow);
+          motion.removeEventListener("change", onMotionChange);
+          try { sessionStorage.setItem("portfolio-intro", "seen"); } catch {}
+        }
+
+        function reveal() {
+          root.dataset.siteIntro = "leaving";
+          leavingTimer = setTimeout(finish, 580);
+        }
+
+        function onKeyDown(event) {
+          if (event.key !== "Escape" && event.key !== "Tab") return;
+          finish();
+        }
+
+        function onPageShow(event) {
+          if (event.persisted) finish();
+        }
+
+        function onMotionChange(event) {
+          if (event.matches) finish();
+        }
+
+        skip.addEventListener("click", () => {
+          finish();
+          document.querySelector(".skip-link")?.focus({ preventScroll: true });
+        }, { once: true });
+        document.addEventListener("keydown", onKeyDown);
+        window.addEventListener("pageshow", onPageShow);
+        motion.addEventListener("change", onMotionChange);
+      })();
+    </script>
     <!--portfolio-data-->
     <script type="module" src="/src/main.tsx"></script>
   </body>

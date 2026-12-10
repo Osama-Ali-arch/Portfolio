@@ -1,5 +1,7 @@
 import { Schema, model } from "mongoose";
 
+export const publicSettingsFields = "palette journey darkLogo lightLogo heroArtwork -_id";
+
 const chapterSchema = new Schema({
   date: { type: String, required: true },
   title: { type: String, required: true },
@@ -9,6 +11,9 @@ const chapterSchema = new Schema({
 const schema = new Schema({
   _id: { type: String, required: true },
   palette: String,
+  darkLogo: String,
+  lightLogo: String,
+  heroArtwork: String,
   journey: {
     heading: String,
     intro: String,

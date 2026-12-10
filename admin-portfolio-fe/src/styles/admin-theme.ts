@@ -32,6 +32,7 @@ export function getAdminTheme(appearance: AdminAppearance): ThemeConfig {
         headerColor: dark ? "#e0cbd3" : "#664953",
         rowHoverBg: dark ? "#34242c" : "#fbf3f6",
         borderColor: border,
+        stickyScrollBarBg: "var(--admin-scroll-thumb)",
       },
     },
   };

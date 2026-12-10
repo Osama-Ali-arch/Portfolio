@@ -3,26 +3,31 @@ import type { Project } from "./types";
 export const cvProfile = {
   "name": "Muhammad Usama Ali",
   "designation": "Associate Software Engineer (MERN) · AI/ML Trainee",
-  "bio": "I’m Muhammad Usama Ali, a Lahore-based software engineer. I build full-stack web applications with React, Next.js and Node.js, and I’m training in model development and evaluation through the NETSOL Institute of AI. I want to apply machine learning to useful, dependable software.",
+  "bio": "I’m Muhammad Usama Ali, a full-stack software engineer. I work across frontend and backend development and enjoy understanding how the pieces of a product fit together. I care about clear interfaces, dependable systems, and code that teammates can build on.",
   "location": "Lahore, Pakistan",
   "resumeUrl": "https://drive.google.com/file/d/1ct2AjAc4fgxrGu_imCG1zJGdnKABrI03/view"
 };
 
+const xroots = { name: "XROOTS", url: "https://xroots.io/" };
+
 export const cvProjects: Project[] = [
   {
     title: "ROQSI",
+    company: xroots,
     description: "Referral management SaaS with prospect tracking, commission and payment workflows, analytics, contracts, and dispute management.",
     technologies: ["React", "TypeScript", "Node.js", "MongoDB", "Stripe"],
     thumbnail: "", images: [], featured: true,
   },
   {
     title: "DWICHOS Food Truck Management",
+    company: xroots,
     description: "Food truck operations platform with online ordering, a POS, menu and inventory management, bookings, payments, and analytics.",
     technologies: ["React", "Node.js", "MongoDB", "Mollie", "Smile/Concert POS"],
     thumbnail: "", images: [], featured: true,
   },
   {
     title: "Phikara",
+    company: xroots,
     description: "Multi-role platform for e-commerce, appointments, and market research, with support for surveys, rewards, payments, file uploads, and real-time chat.",
     technologies: ["React", "TypeScript", "Express", "MongoDB", "Stripe", "AWS S3"],
     thumbnail: "", images: [], featured: true,

@@ -1,31 +1,49 @@
-import { cvSkills } from "../cv";
 import type { Skill } from "../types";
 
-export function SkillsScene({ skills }: { skills: Skill[] }) {
-  const categories = new Map<string, Set<string>>(
-    cvSkills.map(({ category, names }) => [category, new Set(names)]),
-  );
-  const names = new Set(cvSkills.flatMap((group) => group.names).map((name) => name.toLowerCase()));
+function TitleLetters({ word }: { word: string }) {
+  return Array.from(word, (letter, index) => <span key={index}>{letter}</span>);
+}
+
+export function SkillsScene({ skills = [] }: { skills?: Skill[] }) {
+  const categories = new Map<string, string[]>();
+  const names = new Set<string>();
   for (const skill of skills) {
     const name = skill.name.trim();
-    if (!name || names.has(name.toLowerCase())) continue;
-    names.add(name.toLowerCase());
-    const category = categories.get(skill.category) ?? new Set<string>();
-    category.add(name);
-    categories.set(skill.category, category);
+    const key = name.toLowerCase();
+    if (!name || names.has(key)) continue;
+    names.add(key);
+    const category = skill.category.trim();
+    const group = categories.get(category) ?? [];
+    group.push(name);
+    categories.set(category, group);
   }
 
+  if (!names.size) return null;
+
+  const items = Array.from(categories, ([category, skills]) => [
+    <li key={`category:${category}`} className="skills__category">{category}</li>,
+    ...Array.from(skills, (name) => <li key={`skill:${name}`} className="skills__item">{name}</li>),
+  ]);
+
   return (
-    <section id="skills" className="section skills">
-      <div className="container">
-        <h2 className="section-title">Skills &amp; tools</h2>
-        <div className="skills__grid">
-          {Array.from(categories, ([category, items]) => (
-            <article key={category} className="glass-panel skills__group">
-              <h3>{category}</h3>
-              <ul>{Array.from(items, (name) => <li key={name}>{name}</li>)}</ul>
-            </article>
-          ))}
+    <section id="skills" className="section skills" aria-labelledby="skills-title">
+      <div className="skills__composition">
+        <h2 id="skills-title" className="skills__heading" aria-label="Skills &amp; tools">
+          <span className="skills__heading-word skills__heading-word--above" aria-hidden="true">
+            <TitleLetters word="Skills" />
+          </span>
+          <span className="skills__heading-word skills__heading-word--below" aria-hidden="true">
+            <span className="skills__heading-amp">&amp;</span>
+            <TitleLetters word="tools" />
+          </span>
+        </h2>
+        <div className="skills__ticker">
+          <div className="skills__viewport">
+            <div className="skills__track">
+              <ul className="skills__line" role="list">{items}</ul>
+              <ul className="skills__line" aria-hidden="true">{items}</ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

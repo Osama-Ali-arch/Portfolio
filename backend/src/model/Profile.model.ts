@@ -5,6 +5,8 @@ export interface IProfile extends Document {
   designation: string;
   bio: string;
   profileImage: string;
+  heroPortrait?: string;
+  aboutPortrait?: string;
   email: string;
   phone?: string;
   location?: string;
@@ -31,6 +33,8 @@ const profileSchema = new Schema<IProfile>(
       type: String,
       default: "",
     },
+    heroPortrait: String,
+    aboutPortrait: String,
     email: {
       type: String,
       required: true,

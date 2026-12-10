@@ -1,15 +1,19 @@
+import { useState } from "react";
 import { Form, Input, Button, Card, message, Spin } from "antd";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { profileApi } from "../api/endpoints";
 import { PageHeader } from "../components/PageHeader";
 import { ImageUpload } from "../components/ImageUpload";
+import { publicSiteUrl } from "../site";
 import type { Profile as ProfileType } from "../types";
 
 const { TextArea } = Input;
 
 export const Profile = () => {
   const [form] = Form.useForm();
+  const [pendingUploads, setPendingUploads] = useState(0);
   const queryClient = useQueryClient();
+  const trackUpload = (uploading: boolean) => setPendingUploads((count) => count + (uploading ? 1 : -1));
 
   const { data, isLoading } = useQuery({
     queryKey: ["profile"],
@@ -37,14 +41,17 @@ export const Profile = () => {
 
   return (
     <>
-      <PageHeader title="Profile" subtitle="Update your public profile, contact details, and resume." />
+      <PageHeader title="Profile" subtitle="Update your public profile, portraits, contact details, and resume." />
       <Card className="admin-panel-card admin-form-card">
         <Form
           className="admin-form-grid"
           form={form}
           layout="vertical"
+          disabled={mutation.isPending}
           initialValues={data ?? undefined}
-          onFinish={(values) => mutation.mutate(values)}
+          onFinish={(values) => {
+            if (!pendingUploads) mutation.mutate(values);
+          }}
           key={data?._id ?? "empty"}
         >
           <Form.Item name="name" label="Name" rules={[{ required: true }]}>
@@ -61,8 +68,14 @@ export const Profile = () => {
           <Form.Item className="admin-form-wide" name="bio" label="Bio" rules={[{ required: true }]}>
             <TextArea rows={4} />
           </Form.Item>
-          <Form.Item className="admin-form-wide" name="profileImage" label="Profile Image">
-            <ImageUpload />
+          {/* <Form.Item className="admin-form-wide" name="profileImage" label="Profile Image">
+            <ImageUpload onUploadingChange={trackUpload} />
+          </Form.Item> */}
+          <Form.Item name="heroPortrait" label="Hero portrait" extra="Use a front-facing portrait for the start of the scroll animation.">
+            <ImageUpload defaultSrc={new URL("/osama-about-high-res.webp", publicSiteUrl).href} onUploadingChange={trackUpload} />
+          </Form.Item>
+          <Form.Item name="aboutPortrait" label="About portrait" extra="Use a side-facing portrait for the end of the scroll animation.">
+            <ImageUpload defaultSrc={new URL("/osama-portrait-side-reference.webp", publicSiteUrl).href} onUploadingChange={trackUpload} />
           </Form.Item>
           <Form.Item name="email" label="Email" rules={[{ required: true, type: "email" }]}>
             <Input />
@@ -77,7 +90,7 @@ export const Profile = () => {
             <Input placeholder="URL or upload path" />
           </Form.Item>
           <div className="admin-form-wide admin-form-footer">
-            <Button type="primary" htmlType="submit" loading={mutation.isPending}>
+            <Button type="primary" htmlType="submit" disabled={pendingUploads > 0} loading={mutation.isPending}>
               Save Profile
             </Button>
           </div>

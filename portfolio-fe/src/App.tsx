@@ -6,7 +6,6 @@ import { Navbar } from "./components/Navbar";
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useAnalytics } from "./analytics/useAnalytics";
 import { HeroScene } from "./sections/HeroScene";
-import { AboutScene } from "./sections/AboutScene";
 import { ServicesScene } from "./sections/ServicesScene";
 import { SkillsScene } from "./sections/SkillsScene";
 import { ProjectsGallery } from "./sections/ProjectsGallery";
@@ -37,7 +36,11 @@ const PortfolioContent = ({ data }: { data: ReturnType<typeof usePortfolioData>[
     (!demoTitles.has(project.title) || project.githubUrl?.replace(/\/$/, "") !== "https://github.com")
   );
   const projects = [
-    ...cvProjects.map((project) => published.find(({ title }) => title.toLowerCase() === project.title.toLowerCase()) ?? project),
+    ...cvProjects.map((project) => {
+      const publishedProject = published.find(({ title }) => title.toLowerCase() === project.title.toLowerCase());
+      if (publishedProject && project.company) return { ...publishedProject, company: project.company };
+      return publishedProject ?? project;
+    }),
     ...published.filter(({ title }) => !cvProjects.some((project) => project.title.toLowerCase() === title.toLowerCase())),
   ];
   const services = data?.services?.length ? data.services : studioServices;
@@ -46,13 +49,12 @@ const PortfolioContent = ({ data }: { data: ReturnType<typeof usePortfolioData>[
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar resumeUrl={data?.profile?.resumeUrl || resumeUrl} />
+      <Navbar resumeUrl={data?.profile?.resumeUrl || resumeUrl} images={data?.settings} />
       <main id="main-content">
-        <HeroScene profile={data?.profile ?? null} />
-        <AboutScene bio={data?.profile?.bio} />
+        <HeroScene profile={data?.profile ?? null} artwork={data?.settings?.heroArtwork} />
         <ProjectsGallery projects={projects} />
         <ServicesScene services={services} />
-        <SkillsScene skills={data?.skills ?? []} />
+        <SkillsScene skills={data?.skills} />
         <ContactScene profile={data?.profile ?? null} social={social} />
       </main>
       <Footer />
@@ -66,7 +68,7 @@ function PublishedSite({ path }: { path: PagePath }) {
     <>
       <PortfolioPalette palette={data?.settings?.palette ?? "burgundy"} />
       {path === "/journey"
-        ? <JourneyPage journey={data?.settings?.journey} resume={data?.profile?.resumeUrl || resumeUrl} />
+        ? <JourneyPage journey={data?.settings?.journey} resume={data?.profile?.resumeUrl || resumeUrl} images={data?.settings} />
         : <PortfolioContent data={data} />}
     </>
   );

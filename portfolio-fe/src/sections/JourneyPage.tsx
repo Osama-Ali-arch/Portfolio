@@ -2,14 +2,14 @@ import { Navbar } from "../components/Navbar";
 import { ResumeButton } from "../components/ResumeButton";
 import { resumeUrl } from "../site";
 import { defaultJourney } from "../journey";
-import type { JourneyContent } from "../types";
+import type { JourneyContent, SiteImages } from "../types";
 import { Footer } from "./Footer";
 
-export function JourneyPage({ journey = defaultJourney, resume = resumeUrl }: { journey?: JourneyContent; resume?: string }) {
+export function JourneyPage({ journey = defaultJourney, resume = resumeUrl, images }: { journey?: JourneyContent; resume?: string; images?: SiteImages | null }) {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar resumeUrl={resume} journey />
+      <Navbar resumeUrl={resume} journey images={images} />
       <main id="main-content" className="journey">
         <header className="section journey__hero">
           <div className="container">
