@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { connectDB } from "../config/db.js";
-import { cvProfile, cvProjects } from "../content/cv.js";
+import { cvProfile, cvProjects, getProfileHero } from "../content/cv.js";
 import { initializeCvSkills } from "../content/initializeCvSkills.js";
 import { Profile } from "../model/Profile.model.js";
 import { Project } from "../model/Projects.model.js";
@@ -24,7 +24,7 @@ async function syncCv() {
     };
 
     if (profile) {
-      profile.set(contact);
+      profile.set({ ...contact, ...getProfileHero(profile) });
       await profile.save();
     } else {
       await Profile.create(contact);

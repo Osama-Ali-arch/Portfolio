@@ -4,13 +4,15 @@ export const resumeUrl = "https://drive.google.com/file/d/1ct2AjAc4fgxrGu_imCG1z
 
 export const pages = {
   "/": {
-    title: "Osama Ali (Muhammad Usama Ali) | MERN Developer in Lahore",
-    description: "Portfolio of Muhammad Usama Ali, a Lahore-based MERN developer and AI/ML trainee at NETSOL Technologies. Explore React, Node.js, and full-stack case studies.",
+    title: "Full Stack Developer & MERN Developer | Osama Ali",
+    description:
+      "Explore full-stack web projects by Osama Ali, an Associate Software Engineer working with React, Node.js, Express and MongoDB. See Next.js and TypeScript skills.",
     file: "index.html",
   },
   "/journey": {
-    title: "Osama Ali’s Journey | Software Engineering and AI/ML",
-    description: "Osama Ali’s journey from full-stack development to AI and machine learning, including VisionSense, a first-place university AI competition, and AI/ML training at NETSOL Technologies.",
+    title: "Software Engineering Experience | Osama Ali",
+    description:
+      "Read about Osama Ali’s work as an Associate Software Engineer (ASE), including MERN stack development, REST APIs, authentication and AI/ML training.",
     file: "journey.html",
   },
 } as const;

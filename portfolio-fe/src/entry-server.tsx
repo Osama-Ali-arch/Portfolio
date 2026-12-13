@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 import App from "./App";
+import { cvProfile, getPortfolioProjects } from "./cv";
 import { linkedInUrl, pages, siteOrigin, type PagePath } from "./site";
 import type { PortfolioData } from "./types";
 
@@ -18,30 +19,98 @@ export function renderDocument(template: string, path: PagePath, initialData?: P
   const page = pages[path];
   const url = siteOrigin + path;
   const journey = path === "/journey" ? initialData?.settings?.journey : undefined;
-  const pageTitle = journey ? `${journey.heading} | Osama Ali` : page.title;
+  const pageTitle = journey?.heading ? `${journey.heading} | Software Engineering Experience` : page.title;
   const pageDescription = journey?.intro ?? page.description;
   const title = escape(pageTitle);
   const description = escape(pageDescription);
+  const projects = path === "/" ? getPortfolioProjects(initialData?.projects) : [];
+  const personId = siteOrigin + "/#person";
+
   const person = {
     "@type": "Person",
-    "@id": siteOrigin + "/#person",
-    name: "Muhammad Usama Ali",
-    alternateName: "Osama Ali",
-    jobTitle: ["Associate Software Engineer (MERN)", "AI/ML Trainee"],
-    homeLocation: { "@type": "City", name: "Lahore, Pakistan" },
+    "@id": personId,
+    name: cvProfile.name,
+    alternateName: ["Osama Ali", "Usama Ali"],
+    jobTitle: [
+      "Associate Software Engineer (MERN)",
+      "Full Stack Developer",
+      "MERN Stack Developer",
+      "AI/ML Trainee",
+    ],
+    description: initialData?.profile?.bio || cvProfile.bio,
+    homeLocation: { "@type": "City", name: cvProfile.location },
     url: siteOrigin + "/",
+    image: siteOrigin + "/studio-social.jpg",
     sameAs: ["https://github.com/Osama-Ali-arch", linkedInUrl],
+    knowsAbout: [
+      "MERN stack",
+      "Full stack development",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "TypeScript",
+      "JavaScript",
+      "Software engineering",
+      "AI and machine learning",
+      "Web applications",
+    ],
   };
+
+  const projectList = {
+    "@type": "ItemList",
+    "@id": siteOrigin + "/#projects",
+    name: "Osama Ali portfolio projects",
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "CreativeWork",
+        name: project.title,
+        description: project.description,
+        ...(project.liveUrl && /^https?:\/\//i.test(project.liveUrl) ? { url: project.liveUrl } : {}),
+        ...(project.technologies?.length ? { keywords: project.technologies.join(", ") } : {}),
+        contributor: { "@id": personId },
+      },
+    })),
+  };
+
+  const website = {
+    "@type": "WebSite",
+    "@id": siteOrigin + "/#website",
+    name: "Osama Ali Portfolio",
+    alternateName: "Muhammad Usama Ali Portfolio",
+    url: siteOrigin + "/",
+    description: pages["/"].description,
+    inLanguage: "en",
+    publisher: { "@id": personId },
+  };
+
   const structured = safeJson({
     "@context": "https://schema.org",
-    "@type": path === "/" ? "ProfilePage" : "WebPage",
-    name: pageTitle,
-    description: pageDescription,
-    url,
-    ...(path === "/" ? { mainEntity: person } : { about: person }),
+    "@graph": [
+      website,
+      {
+        "@type": path === "/" ? "ProfilePage" : "WebPage",
+        "@id": url + "#webpage",
+        name: pageTitle,
+        description: pageDescription,
+        url,
+        isPartOf: { "@id": siteOrigin + "/#website" },
+        about: { "@id": personId },
+        ...(path === "/" ? { mainEntity: { "@id": personId } } : {}),
+      },
+      person,
+      ...(path === "/" && projects.length ? [projectList] : []),
+    ],
   });
+
   const head = `<title>${title}</title>
     <meta name="description" content="${description}" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="${url}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Osama Ali Portfolio" />
@@ -50,7 +119,7 @@ export function renderDocument(template: string, path: PagePath, initialData?: P
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${siteOrigin}/studio-social.jpg" />
-    <meta property="og:image:alt" content="Osama Ali software engineering portfolio" />
+    <meta property="og:image:alt" content="Osama Ali — Associate Software Engineer (MERN) portfolio" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />

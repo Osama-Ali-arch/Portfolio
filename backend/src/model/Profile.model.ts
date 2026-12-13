@@ -1,7 +1,9 @@
 import { Document, Model, Schema, model } from "mongoose";
+import { getProfileHero } from "../content/cv.js";
 
 export interface IProfile extends Document {
   name: string;
+  heroEyebrow?: string;
   designation: string;
   bio: string;
   profileImage: string;
@@ -20,6 +22,7 @@ const profileSchema = new Schema<IProfile>(
       required: true,
       trim: true,
     },
+    heroEyebrow: { type: String, trim: true },
     designation: {
       type: String,
       required: true,
@@ -46,6 +49,9 @@ const profileSchema = new Schema<IProfile>(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: (_document, profile) => Object.assign(profile, getProfileHero(profile)),
+    },
   }
 );
 

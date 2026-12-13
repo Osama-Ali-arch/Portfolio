@@ -19,11 +19,50 @@ const getSessionId = (): string => {
   return id;
 };
 
+type AnalyticsNavigator = Navigator & {
+  userAgentData?: {
+    mobile?: boolean;
+    getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string }>;
+  };
+};
+
+const isIPad = () => /iPad/i.test(navigator.userAgent)
+  || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 const getDeviceType = (): "mobile" | "tablet" | "desktop" => {
-  const w = window.innerWidth;
-  if (w < 768) return "mobile";
-  if (w < 1024) return "tablet";
+  const ua = navigator.userAgent;
+  if (isIPad() || /tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+  if ((navigator as AnalyticsNavigator).userAgentData?.mobile || /Mobi|iPhone|iPod|Android/i.test(ua)) return "mobile";
   return "desktop";
+};
+
+const getReportedDeviceModel = async () => {
+  const hints = (navigator as AnalyticsNavigator).userAgentData;
+  if (!hints?.getHighEntropyValues) return undefined;
+
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      hints.getHighEntropyValues(["model"]),
+      new Promise<undefined>((resolve) => { timeout = setTimeout(resolve, 150); }),
+    ]);
+    return result?.model?.trim().slice(0, 80) || undefined;
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+const getLocationHint = async (): Promise<{ city: string; countryCode: string } | undefined> => {
+  if (!import.meta.env.PROD) return undefined;
+  try {
+    const response = await fetch("/api/visit-location", { signal: AbortSignal.timeout(600) });
+    if (response.status === 200) return await response.json();
+  } catch {
+    // The API can still estimate the location from the request IP.
+  }
+  return undefined;
 };
 
 const parseBrowser = (): string => {
@@ -38,9 +77,9 @@ const parseBrowser = (): string => {
 const parseOs = (): string => {
   const ua = navigator.userAgent;
   if (ua.includes("Windows")) return "Windows";
+  if (isIPad() || ua.includes("iPhone") || ua.includes("iPod")) return "iOS";
   if (ua.includes("Mac")) return "macOS";
   if (ua.includes("Android")) return "Android";
-  if (ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
   if (ua.includes("Linux")) return "Linux";
   return "Other";
 };
@@ -57,12 +96,15 @@ export const initAnalytics = async () => {
   const params = new URLSearchParams(window.location.search);
 
   try {
+    const [deviceModel, locationHint] = await Promise.all([getReportedDeviceModel(), getLocationHint()]);
     await fetch(`${API_BASE_URL}/analytics/session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         sessionId,
         device: getDeviceType(),
+        deviceModel,
+        locationHint,
         browser: parseBrowser(),
         os: parseOs(),
         screenSize: `${window.screen.width}x${window.screen.height}`,

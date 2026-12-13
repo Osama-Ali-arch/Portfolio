@@ -19,6 +19,7 @@ export interface Profile {
   _id?: string;
   name: string;
   designation: string;
+  heroEyebrow?: string;
   bio: string;
   profileImage: string;
   heroPortrait?: string;
@@ -85,6 +86,7 @@ export interface Visit {
   endedAt?: string;
   durationSeconds: number;
   device: "mobile" | "tablet" | "desktop";
+  deviceModel?: string;
   browser: string;
   os: string;
   screenSize: string;

@@ -1,10 +1,15 @@
+import { cvSkills } from "../cv";
 import type { Skill } from "../types";
+
+const fallbackSkills: Skill[] = cvSkills.flatMap(({ category, names }) =>
+  names.map((name) => ({ category, name })),
+);
 
 function TitleLetters({ word }: { word: string }) {
   return Array.from(word, (letter, index) => <span key={index}>{letter}</span>);
 }
 
-export function SkillsScene({ skills = [] }: { skills?: Skill[] }) {
+export function SkillsScene({ skills = fallbackSkills }: { skills?: Skill[] }) {
   const categories = new Map<string, string[]>();
   const names = new Set<string>();
   for (const skill of skills) {

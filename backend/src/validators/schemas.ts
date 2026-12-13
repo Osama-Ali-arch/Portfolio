@@ -10,11 +10,19 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-export const uploadedImageSchema = z.string().trim().regex(/^(?:$|\/uploads\/[\w.-]+$)/);
+/** Empty, legacy local upload path, or absolute https URL (Cloudinary). */
+export const uploadedImageSchema = z.string().trim().refine(
+  (val) =>
+    val === "" ||
+    /^\/uploads\/[\w.-]+$/.test(val) ||
+    /^https?:\/\/.+/i.test(val),
+  { message: "Invalid image URL" }
+);
 
 export const profileSchema = z.object({
   name: z.string().min(1),
-  designation: z.string().min(1),
+  heroEyebrow: z.string().trim().min(1).optional(),
+  designation: z.string().trim().regex(/[^,;|\s]/, "Enter at least one designation"),
   bio: z.string().min(1),
   profileImage: z.string().optional(),
   heroPortrait: uploadedImageSchema.optional(),
@@ -72,6 +80,11 @@ const deviceTypeSchema = z.enum(["mobile", "tablet", "desktop"]);
 export const analyticsSessionSchema = z.object({
   sessionId: z.string().uuid(),
   device: deviceTypeSchema,
+  deviceModel: z.string().trim().min(1).max(80).optional(),
+  locationHint: z.object({
+    city: z.string().trim().min(1).max(120),
+    countryCode: z.string().trim().regex(/^[A-Z]{2}$/),
+  }).optional(),
   browser: z.string().min(1),
   os: z.string().min(1),
   screenSize: z.string().min(1),

@@ -13,7 +13,7 @@ export function JourneyPage({ journey = defaultJourney, resume = resumeUrl, imag
       <main id="main-content" className="journey">
         <header className="section journey__hero">
           <div className="container">
-            <p className="section-label">Muhammad Usama Ali</p>
+            <p className="section-label">Software engineering experience</p>
             <h1>{journey.heading}</h1>
             <p className="journey__intro">{journey.intro}</p>
           </div>
@@ -30,7 +30,7 @@ export function JourneyPage({ journey = defaultJourney, resume = resumeUrl, imag
               </article>
             ))}
             <div className="journey__actions">
-              <a className="studio-button" href="/#projects">See my work</a>
+              <a className="studio-button" href="/#projects">Explore full-stack projects</a>
               <ResumeButton url={resume} variant="compact" />
             </div>
           </div>

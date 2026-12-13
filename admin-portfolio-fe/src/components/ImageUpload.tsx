@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Input, Space, Upload, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
+import axios from "axios";
 import { uploadApi } from "../api/endpoints";
 import { resolveUrl } from "../api/client";
 
@@ -15,6 +16,16 @@ interface ImageUploadProps {
 }
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+
+async function releaseUnused(url?: string) {
+  const target = url?.trim();
+  if (!target || !/^https?:\/\/res\.cloudinary\.com\//i.test(target)) return;
+  try {
+    await uploadApi.delete(target);
+  } catch {
+    // Keep UI usable if cleanup fails; save-time cleanup still runs on the backend.
+  }
+}
 
 export const ImageUpload = ({ id, value, onChange, label = "Upload Image", defaultSrc, editableUrl, onUploadingChange }: ImageUploadProps) => {
   const [uploading, setUploading] = useState(false);
@@ -44,14 +55,26 @@ export const ImageUpload = ({ id, value, onChange, label = "Upload Image", defau
           customRequest={async ({ file, onSuccess, onError }) => {
             setUploading(true);
             onUploadingChange?.(true);
+            const previous = value?.trim();
             try {
               const res = await uploadApi.upload(file as File);
               onChange?.(res.data.url);
-              message.success("Uploaded");
+              if (previous && previous !== res.data.url) {
+                await releaseUnused(previous);
+              }
+              message.success(res.data.reused ? "Existing file reused" : "Uploaded");
               onSuccess?.(res.data);
-            } catch {
-              message.error("Upload failed");
-              onError?.(new Error("Upload failed"));
+            } catch (error) {
+              const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+              const apiMessage = axios.isAxiosError(error)
+                ? (error.response?.data as { message?: string } | undefined)?.message
+                : undefined;
+              message.error(
+                status === 409
+                  ? apiMessage || "File already exists"
+                  : apiMessage || "Upload failed"
+              );
+              onError?.(error instanceof Error ? error : new Error("Upload failed"));
             } finally {
               setUploading(false);
               onUploadingChange?.(false);
@@ -61,7 +84,31 @@ export const ImageUpload = ({ id, value, onChange, label = "Upload Image", defau
           <Button id={editableUrl ? undefined : id} icon={<UploadOutlined />} loading={uploading}>{label}</Button>
         </Upload>
         {defaultSrc && value && (
-          <Button type="text" disabled={uploading} onClick={() => onChange?.("")}>Use default image</Button>
+          <Button
+            type="text"
+            disabled={uploading}
+            onClick={async () => {
+              const previous = value;
+              onChange?.("");
+              await releaseUnused(previous);
+            }}
+          >
+            Use default image
+          </Button>
+        )}
+        {!defaultSrc && value && (
+          <Button
+            type="text"
+            danger
+            disabled={uploading}
+            onClick={async () => {
+              const previous = value;
+              onChange?.("");
+              await releaseUnused(previous);
+            }}
+          >
+            Remove image
+          </Button>
         )}
       </Space>
     </Space>

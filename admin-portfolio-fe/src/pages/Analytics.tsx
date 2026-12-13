@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Col, Row, Table, Tabs, DatePicker, Tag } from "antd";
+import { Card, Col, Row, Table, Tabs, DatePicker, Tag, Tooltip as FieldTooltip } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import {
   BarChart,
@@ -18,7 +18,6 @@ import { PageHeader } from "../components/PageHeader";
 import { StatCard } from "../components/StatCard";
 import { Eye, Clock, Globe, Link2 } from "lucide-react";
 import type { Visit } from "../types";
-import { formatVisitLocation } from "../utils/formatLocation";
 
 const { RangePicker } = DatePicker;
 const PIE_COLORS = ["var(--admin-chart)", "var(--admin-chart-alt)"];
@@ -69,11 +68,18 @@ export const Analytics = () => {
       ),
     },
     { title: "Device", dataIndex: "device" },
+    {
+      title: "Model",
+      dataIndex: "deviceModel",
+      render: (model?: string) => model || <FieldTooltip title="Browser did not report a model">—</FieldTooltip>,
+    },
     { title: "Browser", dataIndex: "browser" },
     {
-      title: "Location",
-      render: (_: unknown, r: Visit) => formatVisitLocation(r),
+      title: <FieldTooltip title="Approximate city from the visitor’s network IP.">City</FieldTooltip>,
+      dataIndex: "city",
+      render: (city?: string) => city || "—",
     },
+    { title: "Country", dataIndex: "country", render: (country?: string) => country || "—" },
     {
       title: "Time",
       dataIndex: "durationSeconds",
@@ -217,7 +223,7 @@ export const Analytics = () => {
           columns={visitColumns}
           dataSource={visitsData}
           loading={visits.isLoading}
-          scroll={{ x: 720 }}
+          scroll={{ x: 900 }}
           pagination={{ pageSize: 20, simple: true }}
           expandable={{
             expandedRowRender: (record) => (

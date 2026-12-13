@@ -1,13 +1,15 @@
 import { createHash } from "crypto";
+import { isIP } from "node:net";
 import geoip from "geoip-lite";
 import type { Request } from "express";
+import { UAParser } from "ua-parser-js";
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 export const hashIp = (ip: string): string =>
   createHash("sha256").update(ip).digest("hex").slice(0, 16);
 
-const normalizeIp = (ip: string): string => ip.replace(/^::ffff:/, "").trim();
+const normalizeIp = (ip: string): string => ip.trim().replace(/^::ffff:/i, "");
 
 const isPrivateOrLocalIp = (ip: string): boolean => {
   if (ip === "127.0.0.1" || ip === "::1" || ip === "0.0.0.0") return true;
@@ -29,40 +31,74 @@ const toCountryName = (code?: string): string | undefined => {
 };
 
 export const getClientIp = (req: Request): string => {
-  const cfIp = req.headers["cf-connecting-ip"];
-  if (typeof cfIp === "string" && cfIp.trim()) return normalizeIp(cfIp);
-
-  const realIp = req.headers["x-real-ip"];
-  if (typeof realIp === "string" && realIp.trim()) return normalizeIp(realIp);
-
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) {
-    return normalizeIp(forwarded.split(",")[0] ?? req.ip ?? "0.0.0.0");
+  // Render's public ingress supplies the client IP behind Cloudflare.
+  if (process.env.RENDER === "true") {
+    for (const header of ["cf-connecting-ip", "true-client-ip"]) {
+      const ip = normalizeIp(req.get(header) ?? "");
+      if (isIP(ip) && !isPrivateOrLocalIp(ip)) return ip;
+    }
   }
 
-  return normalizeIp(req.ip ?? req.socket.remoteAddress ?? "0.0.0.0");
+  const ip = normalizeIp(req.ip ?? req.socket.remoteAddress ?? "");
+  return isIP(ip) ? ip : "0.0.0.0";
 };
 
-export const getGeoFromIp = (ip: string) => {
+interface LocationHint {
+  countryCode: string;
+  city: string;
+}
+
+const getCountryCode = (value?: string) => {
+  const code = value?.trim().toUpperCase();
+  return code && /^[A-Z]{2}$/.test(code) && code !== "XX" ? code : undefined;
+};
+
+export const getGeoFromIp = (ip: string, edgeCountryCode?: string, hint?: LocationHint) => {
   const clean = normalizeIp(ip);
-
-  if (isPrivateOrLocalIp(clean)) {
-    return { country: "Local", city: "Development", region: undefined };
-  }
-
-  const geo = geoip.lookup(clean);
-  if (!geo) {
-    return { country: "Unknown", city: undefined, region: undefined };
-  }
-
-  const city = geo.city?.trim() || undefined;
-  const region = geo.region?.trim() || undefined;
-
+  const local = isPrivateOrLocalIp(clean);
+  const geo = !local && isIP(clean) ? geoip.lookup(clean) : null;
+  const lookupCode = getCountryCode(geo?.country);
+  const hintCode = getCountryCode(hint?.countryCode);
+  const code = getCountryCode(edgeCountryCode) ?? lookupCode ?? hintCode;
+  const lookupCity = code && code === lookupCode ? geo?.city?.trim() : undefined;
+  const hintCity = code && code === hintCode ? hint?.city : undefined;
   return {
-    country: toCountryName(geo.country) ?? geo.country,
-    city,
-    region,
+    country: toCountryName(code) ?? (local ? "Local" : "Unknown"),
+    city: lookupCity || hintCity || (!code && local ? "Development" : undefined),
+    region: lookupCity ? geo?.region?.trim() || undefined : undefined,
   };
+};
+
+export const getVisitGeo = (req: Request, ip: string, hint?: LocationHint) =>
+  getGeoFromIp(ip, process.env.RENDER === "true" ? req.get("cf-ipcountry") : undefined, hint);
+
+const deviceFamilies = new Map([
+  ["iphone", "iPhone"],
+  ["ipad", "iPad"],
+  ["ipod", "iPod"],
+  ["android", "Android"],
+  ["macintosh", "Macintosh"],
+]);
+
+export const isSpecificDeviceModel = (model?: string): boolean =>
+  !!model && model.toLowerCase() !== "k" && !deviceFamilies.has(model.toLowerCase());
+
+export const getDeviceModel = ({ userAgent, deviceModel, device, os }: {
+  userAgent?: string;
+  deviceModel?: string;
+  device?: string;
+  os?: string;
+}): string | undefined => {
+  if (deviceModel && isSpecificDeviceModel(deviceModel)) return deviceModel;
+  const parsed = userAgent ? new UAParser(userAgent).getDevice().model : undefined;
+  if (parsed && isSpecificDeviceModel(parsed)) return parsed;
+
+  const family = deviceFamilies.get(deviceModel?.toLowerCase() ?? "")
+    ?? deviceFamilies.get(parsed?.toLowerCase() ?? "");
+  if (family) return family;
+  if (os === "iOS" && device === "tablet") return "iPad";
+  if (os === "Android" || /Android/i.test(userAgent ?? "")) return "Android";
+  return undefined;
 };
 
 export const parseReferrerDomain = (referrer?: string | null): string => {
