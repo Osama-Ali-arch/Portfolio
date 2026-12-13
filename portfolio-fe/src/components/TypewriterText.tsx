@@ -43,6 +43,8 @@ const defaultRoles = ["Full Stack Developer"];
 
 interface RoleTypewriterProps {
   roles: string[];
+  paused?: boolean;
+  reducedMotion?: boolean;
   typeSpeed?: number;
   deleteSpeed?: number;
   pauseMs?: number;
@@ -52,55 +54,48 @@ interface RoleTypewriterProps {
 
 export const RoleTypewriter = ({
   roles,
+  paused = false,
+  reducedMotion = false,
   typeSpeed = 65,
   deleteSpeed = 40,
   pauseMs = 2200,
   className = "",
   startDelay = 800,
 }: RoleTypewriterProps) => {
-  const [displayed, setDisplayed] = useState("");
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-  const [ready, setReady] = useState(false);
-
+  const [frame, setFrame] = useState<{ roleIndex: number; length: number; deleting: boolean } | null>(null);
   const safeRoles = roles.length > 0 ? roles : defaultRoles;
-  const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const firstRole = safeRoles[0];
+  const current = Array.from(safeRoles[frame?.roleIndex ?? 0] ?? firstRole);
+  const characterCount = current.length;
 
   useEffect(() => {
-    if (reduced) return;
-    const t = setTimeout(() => setReady(true), startDelay);
-    return () => clearTimeout(t);
-  }, [reduced, startDelay]);
+    if (paused || reducedMotion) return;
 
-  useEffect(() => {
-    if (!ready || reduced) return;
-
-    let timeout: ReturnType<typeof setTimeout>;
-    const current = safeRoles[roleIndex] ?? "";
-
-    if (!deleting && displayed.length < current.length) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, displayed.length + 1));
-      }, typeSpeed);
-    } else if (!deleting && displayed.length === current.length) {
-      timeout = setTimeout(() => {
-        if (safeRoles.length > 1) setDeleting(true);
-      }, pauseMs);
-    } else if (deleting && displayed.length > 0) {
-      timeout = setTimeout(() => {
-        setDisplayed(displayed.slice(0, -1));
-      }, deleteSpeed);
-    } else if (deleting && displayed.length === 0) {
-      timeout = setTimeout(() => {
-        setDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % safeRoles.length);
-      }, 0);
+    let next;
+    let delay;
+    if (!frame) {
+      next = { roleIndex: 0, length: 0, deleting: false };
+      delay = startDelay;
+    } else if (frame.deleting) {
+      next = frame.length > 0
+        ? { ...frame, length: frame.length - 1 }
+        : { roleIndex: (frame.roleIndex + 1) % safeRoles.length, length: 1, deleting: false };
+      delay = frame.length > 0 ? deleteSpeed : typeSpeed;
+    } else if (frame.length < characterCount) {
+      next = { ...frame, length: frame.length + 1 };
+      delay = typeSpeed;
+    } else {
+      if (safeRoles.length === 1) return;
+      next = { ...frame, length: frame.length - 1, deleting: true };
+      delay = pauseMs;
     }
 
-    return () => clearTimeout(timeout);
-  }, [displayed, deleting, roleIndex, safeRoles, typeSpeed, deleteSpeed, pauseMs, ready, reduced]);
+    const timer = setTimeout(() => setFrame(next), delay);
+    return () => clearTimeout(timer);
+  }, [frame, paused, reducedMotion, characterCount, safeRoles.length, typeSpeed, deleteSpeed, pauseMs, startDelay]);
 
-  return <span className={`typewriter typewriter--role ${className}`}>{reduced ? safeRoles[0] : displayed}</span>;
+  const displayed = reducedMotion || !frame ? firstRole : current.slice(0, frame.length).join("");
+  return <span className={`typewriter typewriter--role ${className}`}>{displayed}</span>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components -- Retain the original utility export for existing imports.

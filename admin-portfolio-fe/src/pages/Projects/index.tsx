@@ -3,10 +3,20 @@ import { useState } from "react";
 import { Table, Button, Card, Modal, Form, Input, Switch, Tag, Space, Popconfirm, message } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { projectsApi } from "../../api/endpoints";
+import { projectsApi, uploadApi } from "../../api/endpoints";
 import { ImageUpload } from "../../components/ImageUpload";
 import { resolveUrl } from "../../api/client";
 import type { Project } from "../../types";
+
+async function releaseGalleryImage(url?: string) {
+  const target = url?.trim();
+  if (!target || !/^https?:\/\/res\.cloudinary\.com\//i.test(target)) return;
+  try {
+    await uploadApi.delete(target);
+  } catch {
+    // Backend save/delete still cleans unused assets.
+  }
+}
 
 const { TextArea } = Input;
 type ProjectFields = Omit<Project, "technologies"> & { technologies: string };
@@ -154,7 +164,18 @@ export const Projects = () => {
                     <Space size={2}>
                       <Button type="text" disabled={uploading || saving || index === 0} onClick={() => move(index, index - 1)}>Move up</Button>
                       <Button type="text" disabled={uploading || saving || index === fields.length - 1} onClick={() => move(index, index + 1)}>Move down</Button>
-                      <Button type="text" danger disabled={uploading || saving} onClick={() => remove(index)}>Remove</Button>
+                      <Button
+                        type="text"
+                        danger
+                        disabled={uploading || saving}
+                        onClick={async () => {
+                          const url = form.getFieldValue(["images", field.name]) as string | undefined;
+                          remove(index);
+                          await releaseGalleryImage(url);
+                        }}
+                      >
+                        Remove
+                      </Button>
                     </Space>
                   }>
                     <Form.Item name={field.name} style={{ marginBottom: 0 }}>

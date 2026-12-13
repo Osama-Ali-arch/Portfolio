@@ -2,6 +2,7 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortfolioPalette } from "./components/PortfolioPalette";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { CustomCursor } from "./components/CustomCursor";
 import { Navbar } from "./components/Navbar";
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useAnalytics } from "./analytics/useAnalytics";
@@ -12,7 +13,7 @@ import { ProjectsGallery } from "./sections/ProjectsGallery";
 import { ContactScene } from "./sections/ContactScene";
 import { Footer } from "./sections/Footer";
 import { JourneyPage } from "./sections/JourneyPage";
-import { cvProjects } from "./cv";
+import { getPortfolioProjects } from "./cv";
 import { linkedInUrl, resumeUrl, type PagePath } from "./site";
 import type { PortfolioData, Service, SocialIcon } from "./types";
 
@@ -27,22 +28,8 @@ const contactLinks: SocialIcon[] = [
   { platform: "LinkedIn", url: linkedInUrl },
 ];
 
-const demoTitles = new Set(["Neon Portfolio", "E-Commerce Platform", "Task Manager App"]);
-
 const PortfolioContent = ({ data }: { data: ReturnType<typeof usePortfolioData>["data"] }) => {
-
-  const published = (data?.projects ?? []).filter((project) =>
-    project.title.trim().toLowerCase() !== "osama ali portfolio" &&
-    (!demoTitles.has(project.title) || project.githubUrl?.replace(/\/$/, "") !== "https://github.com")
-  );
-  const projects = [
-    ...cvProjects.map((project) => {
-      const publishedProject = published.find(({ title }) => title.toLowerCase() === project.title.toLowerCase());
-      if (publishedProject && project.company) return { ...publishedProject, company: project.company };
-      return publishedProject ?? project;
-    }),
-    ...published.filter(({ title }) => !cvProjects.some((project) => project.title.toLowerCase() === title.toLowerCase())),
-  ];
+  const projects = getPortfolioProjects(data?.projects);
   const services = data?.services?.length ? data.services : studioServices;
   const social = data?.social?.length ? data.social : contactLinks;
 
@@ -67,6 +54,7 @@ function PublishedSite({ path }: { path: PagePath }) {
   return (
     <>
       <PortfolioPalette palette={data?.settings?.palette ?? "burgundy"} />
+      <CustomCursor />
       {path === "/journey"
         ? <JourneyPage journey={data?.settings?.journey} resume={data?.profile?.resumeUrl || resumeUrl} images={data?.settings} />
         : <PortfolioContent data={data} />}

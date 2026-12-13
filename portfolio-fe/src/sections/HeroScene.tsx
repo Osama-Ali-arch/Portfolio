@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { resolveUrl } from "../api/client";
 import { NeuralArtwork } from "../components/NeuralArtwork";
+import { parseDesignations, RoleTypewriter } from "../components/TypewriterText";
 import { useTheme } from "../components/themeContext";
 import { cvProfile } from "../cv";
 import type { Profile } from "../types";
@@ -16,6 +17,12 @@ export function HeroScene({ profile, artwork }: { profile: Profile | null; artwo
   const [playing, setPlaying] = useState(true);
   const [failedHeroPortrait, setFailedHeroPortrait] = useState("");
   const [failedAboutPortrait, setFailedAboutPortrait] = useState("");
+  const name = profile?.name && profile.name !== cvProfile.name ? profile.name : "Osama Ali";
+  const heroEyebrow = profile?.heroEyebrow?.trim();
+  const designation = (!heroEyebrow && profile?.designation === cvProfile.heroEyebrow)
+    ? cvProfile.designation
+    : profile?.designation || cvProfile.designation;
+  const roles = parseDesignations(designation);
   const heroPortrait = resolveUrl(profile?.heroPortrait ?? "");
   const aboutPortrait = resolveUrl(profile?.aboutPortrait ?? "");
   const frontPortrait = heroPortrait && heroPortrait !== failedHeroPortrait ? heroPortrait : portraitAssets.front;
@@ -72,8 +79,13 @@ export function HeroScene({ profile, artwork }: { profile: Profile | null; artwo
           <div className="hero__frame">
             <div className="container">
               <div className="hero__content">
-                <p className="section-label">{profile?.designation || cvProfile.designation}</p>
-                <h1 id="hero-name" className="hero__name">{profile?.name && profile.name !== cvProfile.name ? profile.name : "Osama Ali"}</h1>
+                <p className="section-label">{heroEyebrow || cvProfile.heroEyebrow}</p>
+                <h1 id="hero-name" className="hero__title" aria-label={`${name}, ${roles.join(", ")}`}>
+                  <span className="hero__name">{name}</span>{" "}
+                  <span className="hero__role">
+                    <RoleTypewriter key={designation} roles={roles} paused={!playing} reducedMotion={reducedMotion} />
+                  </span>
+                </h1>
                 <p className="hero__intro">I build web apps that simplify how businesses work.</p>
                 <div className="hero__cta">
                   <a href="#projects" className="studio-button" data-track="cta:View selected work">Explore work</a>
@@ -92,7 +104,12 @@ export function HeroScene({ profile, artwork }: { profile: Profile | null; artwo
             </div>
             <div className="hero__tools">
               <a href="#about">Scroll to explore</a>
-              <button type="button" className="hero__motion" onClick={() => setPlaying((enabled) => !enabled)}>
+              <button
+                type="button"
+                className={roles.length > 1 ? "hero__motion hero__motion--roles" : "hero__motion"}
+                onClick={() => setPlaying((enabled) => !enabled)}
+                hidden={reducedMotion}
+              >
                 {playing ? "Pause animation" : "Resume animation"}
               </button>
             </div>

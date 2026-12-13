@@ -18,5 +18,10 @@ router.post(
   upload.array("files", 10),
   asyncHandler(uploadController.uploadFiles)
 );
+router.delete(
+  "/",
+  authMiddleware,
+  asyncHandler(uploadController.deleteUpload)
+);
 
 export default router;

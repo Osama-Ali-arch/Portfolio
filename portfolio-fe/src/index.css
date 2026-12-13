@@ -1,5 +1,6 @@
 @import "./components/Navbar.css";
 @import "./components/SiteIntro.css";
+@import "./components/CustomCursor.css";
 @import "./components/ResumeButton.css";
 @import "./sections/HeroScene.css";
 @import "/src/sections/AboutPortraits.css";

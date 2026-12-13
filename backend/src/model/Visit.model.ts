@@ -15,6 +15,7 @@ export interface IVisit extends Document {
   endedAt?: Date;
   durationSeconds: number;
   device: DeviceType;
+  deviceModel?: string;
   browser: string;
   os: string;
   screenSize: string;
@@ -51,6 +52,7 @@ const visitSchema = new Schema<IVisit>(
     endedAt: Date,
     durationSeconds: { type: Number, default: 0 },
     device: { type: String, enum: ["mobile", "tablet", "desktop"], required: true },
+    deviceModel: String,
     browser: { type: String, required: true },
     os: { type: String, required: true },
     screenSize: { type: String, required: true },

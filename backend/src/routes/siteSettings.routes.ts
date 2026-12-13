@@ -5,6 +5,7 @@ import { defaultJourney } from "../content/journey.js";
 import { SiteSettings, publicSettingsFields } from "../model/SiteSettings.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { uploadedImageSchema } from "../validators/schemas.js";
+import { releaseUrlsIfUnused, removedMediaUrls } from "../utils/media.js";
 
 const text = (length: number) => z.string().trim().min(1).max(length);
 const settingsSchema = z.strictObject({
@@ -40,11 +41,26 @@ router.get("/", authMiddleware, asyncHandler(async (_req, res) => {
 }));
 router.patch("/", authMiddleware, asyncHandler(async (req, res) => {
   const changes = settingsSchema.parse(req.body);
+  const existing = await SiteSettings.findById("portfolio").select(publicSettingsFields).lean();
+  const before = [
+    existing?.darkLogo ?? "",
+    existing?.lightLogo ?? "",
+    existing?.heroArtwork ?? "",
+  ];
+  const after = [
+    changes.darkLogo ?? existing?.darkLogo ?? "",
+    changes.lightLogo ?? existing?.lightLogo ?? "",
+    changes.heroArtwork ?? existing?.heroArtwork ?? "",
+  ];
+  const removed = removedMediaUrls(before, after);
+
   const data = await SiteSettings.findByIdAndUpdate("portfolio", { $set: changes }, {
     upsert: true,
     returnDocument: "after",
     runValidators: true,
   }).select(publicSettingsFields).lean();
+
+  await releaseUrlsIfUnused(removed);
   res.json({ success: true, data: withDefaults(data) });
 }));
 

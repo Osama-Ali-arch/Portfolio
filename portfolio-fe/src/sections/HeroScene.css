@@ -54,10 +54,18 @@
 
 .hero__content, .hero__tools { position: relative; z-index: 2; pointer-events: auto; width: fit-content; }
 .hero__content { max-width: 34rem; translate: 0 calc(-1.1rem * var(--story-progress)); }
+.hero__title { margin: 0 0 clamp(1.25rem, 3vw, 1.8rem); }
 .hero__name {
+  display: block;
   font: 625 clamp(4.2rem, 8.2vw, 8rem)/0.89 var(--display-font, system-ui);
   letter-spacing: -0.058em;
-  margin: 0 0 clamp(1.25rem, 3vw, 1.8rem);
+  overflow-wrap: anywhere;
+}
+.hero__role {
+  display: block;
+  min-height: 1.2em;
+  margin-top: 0.65rem;
+  font: 600 clamp(1.05rem, 2.2vw, 1.5rem)/1.2 var(--display-font, system-ui);
   overflow-wrap: anywhere;
 }
 
@@ -86,7 +94,8 @@
   text-decoration: underline;
   text-underline-offset: .25em;
 }
-.portfolio-story:has(.neural-art__poster--hidden) .hero__motion { display: inline-flex; }
+.hero__motion--roles:not([hidden]),
+.portfolio-story:has(.neural-art__poster--hidden) .hero__motion:not([hidden]) { display: inline-flex; }
 
 .portfolio-story .about {
   background: linear-gradient(150deg, #fff3ed, color-mix(in srgb, #faefeb 92%, var(--burgundy)));

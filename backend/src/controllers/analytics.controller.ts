@@ -8,8 +8,10 @@ import {
 } from "../validators/schemas.js";
 import {
   getClientIp,
-  getGeoFromIp,
+  getDeviceModel,
+  getVisitGeo,
   hashIp,
+  isSpecificDeviceModel,
   parseReferrerDomain,
 } from "../utils/analytics.js";
 
@@ -28,14 +30,21 @@ export const createSession = async (req: Request, res: Response): Promise<void> 
   const data = analyticsSessionSchema.parse(req.body);
 
   const rawIp = getClientIp(req);
-  const geo = getGeoFromIp(rawIp);
+  const geo = getVisitGeo(req, rawIp, data.locationHint);
+  const deviceModel = getDeviceModel(data);
 
   const existing = await Visit.findOne({ sessionId: data.sessionId });
   if (existing) {
     existing.pageViews += 1;
-    if (!existing.country && geo.country) existing.country = geo.country;
-    if (!existing.city && geo.city) existing.city = geo.city;
-    if (!existing.region && geo.region) existing.region = geo.region;
+    if (deviceModel && (!existing.deviceModel || isSpecificDeviceModel(deviceModel))) existing.deviceModel = deviceModel;
+    const needsLocation = !existing.country || ["Unknown", "Local"].includes(existing.country);
+    const hasLocation = !["Unknown", "Local"].includes(geo.country);
+    if (needsLocation && hasLocation) {
+      existing.set(geo);
+    } else if (existing.country === geo.country) {
+      existing.city ||= geo.city;
+      existing.region ||= geo.region;
+    }
     await existing.save();
     res.json({ success: true, data: existing });
     return;
@@ -44,6 +53,7 @@ export const createSession = async (req: Request, res: Response): Promise<void> 
   const visit = await Visit.create({
     sessionId: data.sessionId,
     device: data.device,
+    deviceModel,
     browser: data.browser,
     os: data.os,
     screenSize: data.screenSize,
@@ -165,14 +175,18 @@ export const getVisits = async (req: Request, res: Response): Promise<void> => {
       .sort({ startedAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .select("-userAgent -ip"),
+      .select("-ip")
+      .lean(),
     Visit.countDocuments(dateFilter),
   ]);
 
   res.json({
     success: true,
     data: {
-      visits,
+      visits: visits.map(({ userAgent, ...visit }) => ({
+        ...visit,
+        deviceModel: getDeviceModel({ ...visit, userAgent }),
+      })),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     },
   });

@@ -8,6 +8,8 @@ import { publicSiteUrl } from "../site";
 import type { Profile as ProfileType } from "../types";
 
 const { TextArea } = Input;
+const defaultHeroEyebrow = "Associate Software Engineer (MERN) · AI/ML Trainee";
+const defaultDesignation = "Full Stack Developer, MERN Developer, Software Engineer, React & Node.js Developer";
 
 export const Profile = () => {
   const [form] = Form.useForm();
@@ -48,7 +50,13 @@ export const Profile = () => {
           form={form}
           layout="vertical"
           disabled={mutation.isPending}
-          initialValues={data ?? undefined}
+          initialValues={{
+            ...data,
+            heroEyebrow: data?.heroEyebrow || defaultHeroEyebrow,
+            designation: !data?.designation || (!data.heroEyebrow && data.designation === defaultHeroEyebrow)
+              ? defaultDesignation
+              : data.designation,
+          }}
           onFinish={(values) => {
             if (!pendingUploads) mutation.mutate(values);
           }}
@@ -58,12 +66,20 @@ export const Profile = () => {
             <Input />
           </Form.Item>
           <Form.Item
+            name="heroEyebrow"
+            label="Hero Eyebrow"
+            rules={[{ required: true, whitespace: true }]}
+            extra="Text above your name in the hero."
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
             name="designation"
             label="Designation"
-            rules={[{ required: true }]}
-            extra="Multiple roles? Separate with commas (e.g. Full Stack Developer, UI Designer)"
+            rules={[{ required: true, pattern: /[^,;|\s]/, message: "Enter at least one designation" }]}
+            extra="Separate roles with commas. The hero types them in this order."
           >
-            <Input placeholder="Full Stack Developer, UI Designer" />
+            <Input placeholder="Full Stack Developer, MERN Developer" />
           </Form.Item>
           <Form.Item className="admin-form-wide" name="bio" label="Bio" rules={[{ required: true }]}>
             <TextArea rows={4} />

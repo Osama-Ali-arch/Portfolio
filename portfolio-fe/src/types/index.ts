@@ -22,6 +22,7 @@ export interface Profile {
   _id?: string;
   name: string;
   designation: string;
+  heroEyebrow?: string;
   bio: string;
   profileImage: string;
   heroPortrait?: string;
