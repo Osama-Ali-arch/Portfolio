@@ -21,6 +21,7 @@ export interface IVisit extends Document {
   screenSize: string;
   userAgent: string;
   ip: string;
+  ipAddress?: string;
   country?: string;
   city?: string;
   region?: string;
@@ -58,6 +59,7 @@ const visitSchema = new Schema<IVisit>(
     screenSize: { type: String, required: true },
     userAgent: { type: String, required: true },
     ip: { type: String, required: true },
+    ipAddress: { type: String, select: false },
     country: String,
     city: String,
     region: String,
@@ -71,7 +73,15 @@ const visitSchema = new Schema<IVisit>(
     pageViews: { type: Number, default: 1 },
     clicks: { type: [visitClickSchema], default: [] },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_document, visit) => {
+        delete visit.ipAddress;
+        return visit;
+      },
+    },
+  },
 );
 
 visitSchema.index({ country: 1 });

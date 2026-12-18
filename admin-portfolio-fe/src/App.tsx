@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard").then(({ Dashboard }) =>
 const SiteSettings = lazy(() => import("./pages/SiteSettings").then(({ SiteSettings }) => ({ default: SiteSettings })));
 const SearchConsole = lazy(() => import("./pages/SearchConsole").then(({ SearchConsole }) => ({ default: SearchConsole })));
 const Analytics = lazy(() => import("./pages/Analytics").then(({ Analytics }) => ({ default: Analytics })));
+const LoginSessions = lazy(() => import("./pages/LoginSessions").then(({ LoginSessions }) => ({ default: LoginSessions })));
 const Profile = lazy(() => import("./pages/Profile").then(({ Profile }) => ({ default: Profile })));
 const Projects = lazy(() => import("./pages/Projects").then(({ Projects }) => ({ default: Projects })));
 const Skills = lazy(() => import("./pages/Skills").then(({ Skills }) => ({ default: Skills })));
@@ -47,6 +48,7 @@ function App() {
               >
                 <Route index element={<Dashboard />} />
                 <Route path="analytics" element={<Analytics />} />
+                <Route path="login-sessions" element={<LoginSessions />} />
                 <Route path="search-console" element={<SearchConsole />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="projects" element={<Projects />} />

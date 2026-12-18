@@ -43,6 +43,13 @@ export const getClientIp = (req: Request): string => {
   return isIP(ip) ? ip : "0.0.0.0";
 };
 
+export const getRecordedIpAddress = (ip: string): string | undefined => {
+  if (ip === "0.0.0.0" || ip === "::" || (process.env.RENDER === "true" && isPrivateOrLocalIp(ip))) {
+    return undefined;
+  }
+  return ip;
+};
+
 interface LocationHint {
   countryCode: string;
   city: string;
