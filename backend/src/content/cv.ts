@@ -19,37 +19,19 @@ export function getProfileHero(profile: { heroEyebrow?: string; designation: str
 
 export const cvProjects = [
   {
-    title: "ROQSI",
-    description: "Referral management SaaS with prospect tracking, commission and payment workflows, analytics, contracts, and dispute management.",
-    technologies: ["React", "TypeScript", "Node.js", "MongoDB", "Stripe"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    title: "DWICHOS Food Truck Management",
-    description: "Food truck operations platform with online ordering, a POS, menu and inventory management, bookings, payments, and analytics.",
-    technologies: ["React", "Node.js", "MongoDB", "Mollie", "Smile/Concert POS"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    title: "Phikara",
-    description: "Multi-role platform for e-commerce, appointments, and market research, with support for surveys, rewards, payments, file uploads, and real-time chat.",
-    technologies: ["React", "TypeScript", "Express", "MongoDB", "Stripe", "AWS S3"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    "title": "VisionSense",
-    "description": "Final-year computer vision project for human activity analysis and anomaly detection. I worked on object detection, activity recognition from video sequences, and integrating the models into a Flask web application.",
-    "thumbnail": "",
-    "images": [],
-    "technologies": [
+    title: "VisionSense",
+    description: "Final-year computer vision project for human activity analysis and anomaly detection. I worked on object detection, activity recognition from video sequences, and integrating the models into a Flask web application.",
+    thumbnail: "",
+    images: [],
+    technologies: [
       "Python",
       "YOLO",
       "CNN",
       "LSTM",
       "ResNet50",
-      "Flask"
+      "Flask",
     ],
-    "featured": true
+    featured: true,
   },
 ];
 

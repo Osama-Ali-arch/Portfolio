@@ -8,6 +8,13 @@ export const linkUrlSchema = z.string().refine(
 export const loginSchema = z.object({
   username: z.string().min(1),
   password: z.string().min(1),
+  deviceModel: z.string().trim().min(1).max(80).optional(),
+  iPad: z.boolean().optional(),
+});
+
+export const adminSessionsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).default(1),
+  status: z.enum(["active", "logged-out", "expired"]).optional(),
 });
 
 /** Empty, legacy local upload path, or absolute https URL (Cloudinary). */

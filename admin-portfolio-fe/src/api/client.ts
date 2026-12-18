@@ -18,9 +18,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401 && !window.location.pathname.includes("/login")) {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
+    if (error.response?.status === 401 && window.location.pathname.replace(/\/+$/, "") !== "/login") {
+      const token = localStorage.getItem("token");
+      if (!token || error.config?.headers?.Authorization === `Bearer ${token}`) {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }

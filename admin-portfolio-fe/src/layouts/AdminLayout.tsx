@@ -1,11 +1,11 @@
 import { Suspense, useState } from "react";
-import { Button, Drawer, Spin } from "antd";
+import { App, Button, Drawer, Spin } from "antd";
 import {
   ChartNoAxesCombined, ExternalLink, FolderKanban, Gauge, LayoutGrid, Link2,
-  LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun, UserRound, Wrench,
+  LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sun, UserRound, Wrench,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { logout } from "../hooks/useAuth";
+import { useLogout } from "../hooks/useAuth";
 import { publicSiteUrl } from "../site";
 import type { AdminAppearance } from "../styles/admin-theme";
 
@@ -16,6 +16,7 @@ const sections = [
       { path: "/", label: "Dashboard", icon: Gauge },
       { path: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { path: "/search-console", label: "Google Search", icon: Search },
+      { path: "/login-sessions", label: "Login Sessions", icon: Shield },
     ],
   },
   {
@@ -58,6 +59,8 @@ function Navigation({ collapsed = false, onNavigate }: { collapsed?: boolean; on
 export function AdminLayout({ appearance, toggleAppearance }: { appearance: AdminAppearance; toggleAppearance: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const signOut = useLogout();
+  const { message } = App.useApp();
   const { pathname } = useLocation();
   const pageTitle = sections.flatMap(({ links }) => links).find(({ path }) => path === pathname)?.label ?? "Admin";
   const themeLabel = appearance === "dark" ? "Switch to light mode" : "Switch to dark mode";
@@ -88,7 +91,16 @@ export function AdminLayout({ appearance, toggleAppearance }: { appearance: Admi
               <ExternalLink size={16} aria-hidden="true" /><span>View portfolio</span>
             </a>
             <Button aria-label={themeLabel} title={themeLabel} type="text" icon={appearance === "dark" ? <Sun size={18} /> : <Moon size={18} />} onClick={toggleAppearance} />
-            <Button aria-label="Sign out" title="Sign out" type="text" icon={<LogOut size={18} />} onClick={logout} />
+            <Button
+              aria-label="Sign out"
+              title="Sign out"
+              type="text"
+              icon={<LogOut size={18} />}
+              loading={signOut.isPending}
+              onClick={() => signOut.mutate(undefined, {
+                onError: () => { void message.error("Couldn’t sign out. Please try again."); },
+              })}
+            />
           </div>
         </header>
         <main id="admin-main" tabIndex={-1} className="admin-layout-content">

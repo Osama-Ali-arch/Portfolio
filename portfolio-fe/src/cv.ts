@@ -8,15 +8,15 @@ export function getPortfolioProjects(projects: Project[] = []): Project[] {
     (!demoTitles.has(project.title) || project.githubUrl?.replace(/\/$/, "") !== "https://github.com")
   );
 
-  const cvTitles = new Set(cvProjects.map(({ title }) => title.toLowerCase()));
-  return [
-    ...cvProjects.map((project) => {
-      const publishedProject = published.find(({ title }) => title.toLowerCase() === project.title.toLowerCase());
-      if (publishedProject && project.company) return { ...publishedProject, company: project.company };
-      return publishedProject ?? project;
-    }),
-    ...published.filter(({ title }) => !cvTitles.has(title.toLowerCase())),
-  ];
+  // Admin/API is source of truth — deleted projects must not reappear from CV defaults.
+  if (published.length) {
+    return published.map((project) => {
+      const cv = cvProjects.find(({ title }) => title.toLowerCase() === project.title.toLowerCase());
+      return cv?.company ? { ...project, company: cv.company } : project;
+    });
+  }
+
+  return cvProjects;
 }
 
 export const cvProfile = {
@@ -28,44 +28,21 @@ export const cvProfile = {
   "resumeUrl": "https://drive.google.com/file/d/1ct2AjAc4fgxrGu_imCG1zJGdnKABrI03/view"
 };
 
-const xroots = { name: "XROOTS", url: "https://xroots.io/" };
-
 export const cvProjects: Project[] = [
   {
-    title: "ROQSI",
-    company: xroots,
-    description: "Referral management SaaS with prospect tracking, commission and payment workflows, analytics, contracts, and dispute management.",
-    technologies: ["React", "TypeScript", "Node.js", "MongoDB", "Stripe"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    title: "DWICHOS Food Truck Management",
-    company: xroots,
-    description: "Food truck operations platform with online ordering, a POS, menu and inventory management, bookings, payments, and analytics.",
-    technologies: ["React", "Node.js", "MongoDB", "Mollie", "Smile/Concert POS"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    title: "Phikara",
-    company: xroots,
-    description: "Multi-role platform for e-commerce, appointments, and market research, with support for surveys, rewards, payments, file uploads, and real-time chat.",
-    technologies: ["React", "TypeScript", "Express", "MongoDB", "Stripe", "AWS S3"],
-    thumbnail: "", images: [], featured: true,
-  },
-  {
-    "title": "VisionSense",
-    "description": "Final-year computer vision project for human activity analysis and anomaly detection. I worked on object detection, activity recognition from video sequences, and integrating the models into a Flask web application.",
-    "thumbnail": "",
-    "images": [],
-    "technologies": [
+    title: "VisionSense",
+    description: "Final-year computer vision project for human activity analysis and anomaly detection. I worked on object detection, activity recognition from video sequences, and integrating the models into a Flask web application.",
+    thumbnail: "",
+    images: [],
+    technologies: [
       "Python",
       "YOLO",
       "CNN",
       "LSTM",
       "ResNet50",
-      "Flask"
+      "Flask",
     ],
-    "featured": true
+    featured: true,
   },
 ];
 

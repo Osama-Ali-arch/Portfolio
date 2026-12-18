@@ -80,6 +80,7 @@ export const Analytics = () => {
       render: (city?: string) => city || "—",
     },
     { title: "Country", dataIndex: "country", render: (country?: string) => country || "—" },
+    { title: "IP Address", dataIndex: "ipAddress", render: (ipAddress?: string) => ipAddress ? <code>{ipAddress}</code> : "—" },
     {
       title: "Time",
       dataIndex: "durationSeconds",
@@ -223,7 +224,7 @@ export const Analytics = () => {
           columns={visitColumns}
           dataSource={visitsData}
           loading={visits.isLoading}
-          scroll={{ x: 900 }}
+          scroll={{ x: 1080 }}
           pagination={{ pageSize: 20, simple: true }}
           expandable={{
             expandedRowRender: (record) => (

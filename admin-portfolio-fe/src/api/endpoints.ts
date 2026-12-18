@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Profile, Project, Skill, Service, SocialIcon, SiteSettings } from "../types";
+import type { AdminSessionsResponse, AdminSessionStatus, Profile, Project, Skill, Service, SocialIcon, SiteSettings } from "../types";
 
 export const siteSettingsApi = {
   get: () => api.get<{ data: SiteSettings }>("/site-settings"),
@@ -7,9 +7,14 @@ export const siteSettingsApi = {
 };
 
 export const authApi = {
-  login: (username: string, password: string) =>
-    api.post("/auth/login", { username, password }),
+  login: (data: { username: string; password: string; deviceModel?: string; iPad?: boolean }) =>
+    api.post<{ success: boolean; token: string; username: string }>("/auth/login", data),
   me: () => api.get("/auth/me"),
+  logout: () => api.post("/auth/logout", undefined, { timeout: 10_000 }),
+  logoutSession: (id: string) =>
+    api.post<{ success: boolean; isCurrent: boolean }>(`/auth/sessions/${encodeURIComponent(id)}/logout`, undefined, { timeout: 10_000 }),
+  getSessions: (params: { page: number; status?: AdminSessionStatus }, signal?: AbortSignal) =>
+    api.get<{ data: AdminSessionsResponse }>("/auth/sessions", { params, signal }),
 };
 
 export const profileApi = {

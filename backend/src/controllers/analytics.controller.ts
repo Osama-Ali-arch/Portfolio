@@ -9,6 +9,7 @@ import {
 import {
   getClientIp,
   getDeviceModel,
+  getRecordedIpAddress,
   getVisitGeo,
   hashIp,
   isSpecificDeviceModel,
@@ -59,6 +60,7 @@ export const createSession = async (req: Request, res: Response): Promise<void> 
     screenSize: data.screenSize,
     userAgent: data.userAgent,
     ip: hashIp(rawIp),
+    ipAddress: getRecordedIpAddress(rawIp),
     country: geo.country,
     city: geo.city,
     region: geo.region,
@@ -175,12 +177,12 @@ export const getVisits = async (req: Request, res: Response): Promise<void> => {
       .sort({ startedAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .select("-ip")
+      .select("-ip +ipAddress")
       .lean(),
     Visit.countDocuments(dateFilter),
   ]);
 
-  res.json({
+  res.set("Cache-Control", "no-store").json({
     success: true,
     data: {
       visits: visits.map(({ userAgent, ...visit }) => ({

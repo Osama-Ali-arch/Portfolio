@@ -79,6 +79,33 @@ export interface VisitClick {
   at: string;
 }
 
+export type AdminSessionStatus = "active" | "logged-out" | "expired";
+
+export interface AdminSession {
+  _id: string;
+  username: string;
+  status: AdminSessionStatus;
+  isCurrent: boolean;
+  loggedInAt: string;
+  lastSeenAt: string;
+  loggedOutAt?: string;
+  expiresAt: string;
+  device: "mobile" | "tablet" | "desktop";
+  deviceModel?: string;
+  browser?: string;
+  os?: string;
+  ipAddress?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+}
+
+export interface AdminSessionsResponse {
+  sessions: AdminSession[];
+  total: number;
+  pageSize: number;
+}
+
 export interface Visit {
   _id: string;
   sessionId: string;
@@ -90,6 +117,7 @@ export interface Visit {
   browser: string;
   os: string;
   screenSize: string;
+  ipAddress?: string;
   country?: string;
   city?: string;
   region?: string;
